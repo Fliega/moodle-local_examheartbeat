@@ -1,6 +1,6 @@
 <div align="center">
 
-# 💓 Exam Heartbeat (under development)
+# Moodle Exam Heartbeat
 
 ### Mission control for Moodle exams.
 
