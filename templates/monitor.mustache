@@ -1,0 +1,121 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_examheartbeat/monitor
+
+    The shell of the exam dashboard. Everything inside the regions is drawn by the monitor AMD module.
+
+    Classes required for JS:
+    * ehb
+
+    Data attributes required for JS:
+    * data-region = root, ecg, kpis, stage, rail, drawer, modal, toasts, palette, search
+
+    Context variables required for this template:
+    * name - string
+    * course - string
+    * courseurl - string
+    * opsurl - string
+    * canconfigure - bool
+    * canreport - bool
+    * canannotate - bool
+    * canmessage - bool
+    * learnersurl - string, link to the learner list, empty when the user may see neither reports nor screenshots
+    * configjson - string, the JSON settings for the script
+
+    Example context (json):
+    {
+        "name": "Anatomy final",
+        "course": "Anatomy 101",
+        "courseurl": "#",
+        "opsurl": "#",
+        "canconfigure": true,
+        "canreport": true,
+        "canannotate": true,
+        "canmessage": true,
+        "learnersurl": "#",
+        "configjson": "{}"
+    }
+}}
+<div class="ehb ehb-monitor" data-region="root" data-config="{{configjson}}" data-theme="light" data-accent="coral" data-density="cozy" data-view="wall">
+    <header class="ehb-top">
+        <div class="ehb-brand">
+            <a class="ehb-iconbtn" href="{{{opsurl}}}" title="{{#str}} opscenter, local_examheartbeat {{/str}}" aria-label="{{#str}} opscenter, local_examheartbeat {{/str}}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
+            <div class="ehb-brand-text">
+                <div class="ehb-brand-name">{{name}}</div>
+                <a class="ehb-brand-course" href="{{{courseurl}}}">{{course}}</a>
+            </div>
+            <span class="ehb-live-pill" data-region="livepill"><span class="ehb-dot ehb-dot-live"></span> {{#str}} js_live, local_examheartbeat {{/str}}</span>
+        </div>
+        <div class="ehb-ecg" data-region="ecg" aria-hidden="true">
+            <canvas data-region="ecg-canvas" width="640" height="64"></canvas>
+            <div class="ehb-bpm"><span data-region="bpm">0</span><small>{{#str}} js_beatsmin, local_examheartbeat {{/str}}</small></div>
+        </div>
+        <div class="ehb-kpis" data-region="kpis" role="status" aria-live="polite"></div>
+        <div class="ehb-tools">
+            <button type="button" class="ehb-iconbtn" data-action="palette" title="{{#str}} js_palette, local_examheartbeat {{/str}} (Ctrl+K)" aria-label="{{#str}} js_palette, local_examheartbeat {{/str}}"><i class="fa-solid fa-terminal" aria-hidden="true"></i></button>
+            <button type="button" class="ehb-iconbtn" data-action="privacy" title="{{#str}} js_privacy, local_examheartbeat {{/str}}" aria-pressed="false" aria-label="{{#str}} js_privacy, local_examheartbeat {{/str}}"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i></button>
+            <button type="button" class="ehb-iconbtn" data-action="sound" title="{{#str}} js_sound, local_examheartbeat {{/str}}" aria-pressed="false" aria-label="{{#str}} js_sound, local_examheartbeat {{/str}}"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i></button>
+            <button type="button" class="ehb-iconbtn" data-action="density" title="{{#str}} js_density, local_examheartbeat {{/str}}" aria-label="{{#str}} js_density, local_examheartbeat {{/str}}"><i class="fa-solid fa-table-cells" aria-hidden="true"></i></button>
+            <button type="button" class="ehb-iconbtn" data-action="appearance" title="{{#str}} js_appearance, local_examheartbeat {{/str}}" aria-label="{{#str}} js_appearance, local_examheartbeat {{/str}}"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i></button>
+            <button type="button" class="ehb-iconbtn" data-action="fullscreen" title="{{#str}} js_fullscreen, local_examheartbeat {{/str}}" aria-label="{{#str}} js_fullscreen, local_examheartbeat {{/str}}"><i class="fa-solid fa-expand" aria-hidden="true"></i></button>
+            <button type="button" class="ehb-iconbtn" data-action="help" title="{{#str}} js_shortcuts, local_examheartbeat {{/str}} (?)" aria-label="{{#str}} js_shortcuts, local_examheartbeat {{/str}}"><i class="fa-regular fa-keyboard" aria-hidden="true"></i></button>
+        </div>
+    </header>
+
+    <div class="ehb-bar">
+        <div class="ehb-views" role="tablist">
+            <button type="button" class="ehb-tab is-active" role="tab" data-view="wall"><i class="fa-solid fa-grip" aria-hidden="true"></i> {{#str}} js_view_wall, local_examheartbeat {{/str}}</button>
+            <button type="button" class="ehb-tab" role="tab" data-view="table"><i class="fa-solid fa-table-list" aria-hidden="true"></i> {{#str}} js_view_table, local_examheartbeat {{/str}}</button>
+            <button type="button" class="ehb-tab" role="tab" data-view="lanes"><i class="fa-solid fa-timeline" aria-hidden="true"></i> {{#str}} js_view_lanes, local_examheartbeat {{/str}}</button>
+            <button type="button" class="ehb-tab" role="tab" data-view="devices"><i class="fa-solid fa-laptop-medical" aria-hidden="true"></i> {{#str}} js_view_devices, local_examheartbeat {{/str}}</button>
+        </div>
+        <div class="ehb-search">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input type="search" class="form-control" data-region="search" placeholder="{{#str}} js_search, local_examheartbeat {{/str}}" aria-label="{{#str}} js_search, local_examheartbeat {{/str}}">
+        </div>
+        <div class="ehb-filters" data-region="filters"></div>
+        <div class="ehb-actions">
+            {{#canmessage}}<button type="button" class="btn btn-sm btn-primary" data-action="broadcast"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> {{#str}} js_broadcast, local_examheartbeat {{/str}}</button>{{/canmessage}}
+            {{#canannotate}}<button type="button" class="btn btn-sm btn-outline-secondary" data-action="incidents"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> {{#str}} js_incidents, local_examheartbeat {{/str}}</button>{{/canannotate}}
+            {{#learnersurl}}<a class="btn btn-sm btn-outline-secondary" href="{{{learnersurl}}}"><i class="fa-solid fa-users-viewfinder" aria-hidden="true"></i> {{#str}} lr_listlink, local_examheartbeat {{/str}}</a>{{/learnersurl}}
+            {{#canreport}}<button type="button" class="btn btn-sm btn-outline-secondary" data-action="report"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> {{#str}} js_report, local_examheartbeat {{/str}}</button>{{/canreport}}
+            {{#canconfigure}}<button type="button" class="btn btn-sm btn-outline-secondary" data-action="settings"><i class="fa-solid fa-sliders" aria-hidden="true"></i> {{#str}} js_settings, local_examheartbeat {{/str}}</button>{{/canconfigure}}
+        </div>
+    </div>
+
+    <div class="ehb-bulk" data-region="bulk" hidden></div>
+
+    <main class="ehb-main">
+        <section class="ehb-stage" data-region="stage" aria-label="{{#str}} js_learners, local_examheartbeat {{/str}}"></section>
+        <aside class="ehb-rail" data-region="rail" aria-label="{{#str}} js_alerts, local_examheartbeat {{/str}}">
+            <div class="ehb-rail-head">
+                <h3>{{#str}} js_alerts, local_examheartbeat {{/str}} <span class="badge text-bg-danger" data-region="alertcount">0</span></h3>
+            </div>
+            <div class="ehb-alerts" data-region="alerts"></div>
+            <div class="ehb-rail-head"><h3>{{#str}} js_feed, local_examheartbeat {{/str}}</h3>
+                <button type="button" class="ehb-iconbtn ehb-small" data-action="pausefeed" aria-pressed="false" title="{{#str}} js_pausefeed, local_examheartbeat {{/str}}" aria-label="{{#str}} js_pausefeed, local_examheartbeat {{/str}}"><i class="fa-solid fa-pause" aria-hidden="true"></i></button>
+            </div>
+            <ol class="ehb-feed" data-region="feed"></ol>
+        </aside>
+    </main>
+
+    <aside class="ehb-drawer" data-region="drawer" hidden aria-label="{{#str}} js_learner, local_examheartbeat {{/str}}"></aside>
+    <div class="ehb-modal-host" data-region="modal" hidden></div>
+    <div class="ehb-palette" data-region="palette" hidden></div>
+    <div class="ehb-toasts" data-region="toasts" aria-live="polite"></div>
+</div>

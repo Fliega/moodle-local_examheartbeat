@@ -1,0 +1,2400 @@
+/**
+ * Styles for the Exam Heartbeat plugin.
+ *
+ * @package    local_examheartbeat
+ * @author     Fliega (https://github.com/Fliega)
+ * @copyright  2026 Fliega
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+/* Theme variables. Dark is the default, because proctors often sit in dim rooms. */
+.ehb,
+.ehb-stu,
+.ehb-stu-lock {
+    /* The learner side uses the Day colours, with strong level colours so messages cannot be missed. */
+    --ehb-bg: #f4f6fa;
+    --ehb-surface: #fff;
+    --ehb-raised: #f1f4f9;
+    --ehb-line: #d5dce6;
+    --ehb-text: #1d2433;
+    --ehb-dim: #5b667a;
+    --ehb-accent: #e5484d;
+    --ehb-ok: #1a9e6d;
+    --ehb-warn: #c77700;
+    --ehb-crit: #d92d2f;
+    --ehb-info: #0f6cbf;
+    --ehb-radius: 12px;
+    --ehb-shadow: 0 12px 40px rgb(16 24 40 / 28%), 0 2px 6px rgb(16 24 40 / 12%);
+}
+
+.ehb[data-theme="light"] {
+    --ehb-bg: #eef2f8;
+    --ehb-surface: #fff;
+    --ehb-raised: #f5f7fb;
+    --ehb-line: #d8e0ec;
+    --ehb-text: #1b2430;
+    --ehb-dim: #62708a;
+    --ehb-shadow: 0 8px 30px rgb(30 50 90 / 15%);
+}
+
+/* Dusk is the default: a softer, mid tone slate. Night is the darkest. */
+.ehb[data-theme="dusk"] {
+    --ehb-bg: #26314b;
+    --ehb-surface: #303d5e;
+    --ehb-raised: #3a4a72;
+    --ehb-line: #4c5d88;
+    --ehb-text: #f1f4fb;
+    --ehb-dim: #aab6d3;
+    --ehb-shadow: 0 8px 26px rgb(10 16 35 / 30%);
+}
+
+/* Minimal is flat, white and quiet: no glow, no motion, no gradients. */
+.ehb[data-theme="minimal"] {
+    --ehb-bg: #fff;
+    --ehb-surface: #fff;
+    --ehb-raised: #f5f6f8;
+    --ehb-line: #dfe2e8;
+    --ehb-text: #1f2430;
+    --ehb-dim: #667085;
+    --ehb-shadow: none;
+    --ehb-radius: 6px;
+}
+
+.ehb[data-theme="minimal"] .ehb-tile,
+.ehb[data-theme="minimal"] .ehb-tile:hover {
+    transform: none;
+    box-shadow: none;
+    background: var(--ehb-surface);
+}
+
+.ehb[data-theme="minimal"] .ehb-tile.ehb-sev-3 {
+    box-shadow: none;
+    border-color: var(--ehb-crit);
+}
+
+.ehb[data-theme="minimal"] .ehb-alert.ehb-sev-3,
+.ehb[data-theme="minimal"] .ehb-feed li,
+.ehb[data-theme="minimal"] .ehb-modal-box,
+.ehb[data-theme="minimal"] .ehb-toast {
+    animation: none;
+}
+
+.ehb[data-theme="minimal"] .ehb-progress span {
+    background: var(--ehb-accent);
+}
+
+.ehb[data-theme="minimal"] .ehb-modal-back {
+    backdrop-filter: none;
+}
+
+/* Accent colours, chosen from the appearance window. */
+.ehb[data-accent="blue"] {
+    --ehb-accent: #3b82f6;
+}
+
+.ehb[data-accent="teal"] {
+    --ehb-accent: #14b8a6;
+}
+
+.ehb[data-accent="violet"] {
+    --ehb-accent: #8b5cf6;
+}
+
+.ehb[data-accent="amber"] {
+    --ehb-accent: #f59e0b;
+}
+
+.ehb[data-accent="graphite"] {
+    --ehb-accent: #64748b;
+}
+
+/* The appearance window. */
+.ehb-themes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+}
+
+.ehb-theme-opt {
+    border: 2px solid var(--ehb-line);
+    border-radius: 10px;
+    padding: 0.5rem;
+    background: var(--ehb-raised);
+    color: var(--ehb-text);
+    text-align: center;
+    cursor: pointer;
+}
+
+.ehb-theme-opt[aria-pressed="true"] {
+    border-color: var(--ehb-accent);
+}
+
+.ehb-theme-opt i {
+    display: block;
+    height: 34px;
+    border-radius: 6px;
+    margin-bottom: 0.4rem;
+    border: 1px solid rgb(128 128 128 / 40%);
+}
+
+.ehb-theme-opt i[data-swatch="dusk"] {
+    background: linear-gradient(90deg, #26314b 60%, #ff5a5f 60%);
+}
+
+.ehb-theme-opt i[data-swatch="dark"] {
+    background: linear-gradient(90deg, #0f1623 60%, #ff5a5f 60%);
+}
+
+.ehb-theme-opt i[data-swatch="light"] {
+    background: linear-gradient(90deg, #eef2f8 60%, #ff5a5f 60%);
+}
+
+.ehb-theme-opt i[data-swatch="minimal"] {
+    background: linear-gradient(90deg, #fff 60%, #dfe2e8 60%);
+}
+
+.ehb-theme-opt i[data-swatch="auto"] {
+    background: linear-gradient(90deg, #26314b 50%, #eef2f8 50%);
+}
+
+.ehb-swatches {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.ehb-swatch {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    cursor: pointer;
+    outline: 1px solid var(--ehb-line);
+}
+
+.ehb-swatch[aria-pressed="true"] {
+    border-color: var(--ehb-text);
+}
+
+.ehb [hidden],
+.ehb-stu [hidden] {
+    display: none;
+}
+
+.ehb {
+    color: var(--ehb-text);
+    background: var(--ehb-bg);
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.ehb *,
+.ehb-stu * {
+    box-sizing: border-box;
+}
+
+.ehb-dim {
+    color: var(--ehb-dim);
+}
+
+.ehb-small {
+    font-size: 0.8rem;
+}
+
+.ehb-grow {
+    flex: 1 1 auto;
+}
+
+/* The dashboard frame. */
+.ehb-monitor {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 120px);
+    border-radius: var(--ehb-radius);
+    position: relative;
+    overflow: hidden;
+}
+
+.ehb-monitor.is-immersive {
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    border-radius: 0;
+}
+
+.ehb-portal.is-private .ehb-name,
+.ehb-portal.is-private .ehb-drawer-title h2,
+.ehb-monitor.is-private .ehb-name,
+.ehb-monitor.is-private .ehb-initials,
+.ehb-monitor.is-private .ehb-lane-name {
+    filter: blur(6px);
+}
+
+.ehb-top {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.7rem 1rem;
+    background: var(--ehb-surface);
+    border-bottom: 1px solid var(--ehb-line);
+    flex-wrap: wrap;
+}
+
+.ehb-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-width: 220px;
+}
+
+.ehb-brand-name {
+    font-weight: 700;
+    font-size: 1.05rem;
+}
+
+.ehb-brand-course {
+    color: var(--ehb-dim);
+    font-size: 0.8rem;
+}
+
+.ehb-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: rgb(47 191 138 / 15%);
+    color: var(--ehb-ok);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.ehb-live-pill.is-offline {
+    background: rgb(255 77 79 / 15%);
+    color: var(--ehb-crit);
+}
+
+.ehb-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentcolor;
+    display: inline-block;
+}
+
+.ehb-dot-live {
+    animation: ehb-pulse 1.6s ease-in-out infinite;
+}
+
+.ehb-live-pill.is-offline .ehb-dot {
+    animation: none;
+}
+
+@keyframes ehb-pulse {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgb(47 191 138 / 60%);
+    }
+
+    50% {
+        box-shadow: 0 0 0 6px rgb(47 191 138 / 0%);
+    }
+}
+
+.ehb-ecg {
+    position: relative;
+    flex: 0 1 340px;
+    height: 56px;
+    min-width: 200px;
+    border-radius: 10px;
+    background: var(--ehb-raised);
+    overflow: hidden;
+}
+
+.ehb-ecg canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.ehb-bpm {
+    position: absolute;
+    right: 8px;
+    top: 4px;
+    text-align: right;
+    line-height: 1;
+}
+
+.ehb-bpm span {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--ehb-accent);
+}
+
+.ehb-bpm small {
+    display: block;
+    font-size: 0.6rem;
+    color: var(--ehb-dim);
+}
+
+.ehb-kpis {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    flex: 1 1 auto;
+}
+
+.ehb-kpi {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-areas: "i b" "i s";
+    column-gap: 0.5rem;
+    align-items: center;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--ehb-line);
+    background: var(--ehb-raised);
+    color: var(--ehb-text);
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+}
+
+.ehb-kpi i {
+    grid-area: i;
+    color: var(--ehb-dim);
+}
+
+.ehb-kpi b {
+    grid-area: b;
+    font-size: 1.1rem;
+    line-height: 1.1;
+}
+
+.ehb-kpi span {
+    grid-area: s;
+    font-size: 0.68rem;
+    color: var(--ehb-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.ehb-kpi.is-ok i {
+    color: var(--ehb-ok);
+}
+
+.ehb-kpi.is-warn i {
+    color: var(--ehb-warn);
+}
+
+.ehb-kpi.is-crit i {
+    color: var(--ehb-crit);
+}
+
+.ehb-kpi.is-crit b {
+    color: var(--ehb-crit);
+}
+
+.ehb-kpi.is-active,
+.ehb-kpi:hover {
+    border-color: var(--ehb-accent);
+}
+
+.ehb-tools {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.ehb-iconbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ehb-dim);
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.ehb-iconbtn:hover,
+.ehb-iconbtn[aria-pressed="true"] {
+    background: var(--ehb-raised);
+    color: var(--ehb-text);
+}
+
+.ehb-iconbtn.ehb-small {
+    width: 26px;
+    height: 26px;
+}
+
+.ehb a:focus-visible,
+.ehb button:focus-visible,
+.ehb [tabindex]:focus-visible,
+.ehb-stu button:focus-visible {
+    outline: 2px solid var(--ehb-info);
+    outline-offset: 2px;
+}
+
+/* Toolbar below the header. */
+.ehb-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--ehb-line);
+    flex-wrap: wrap;
+}
+
+.ehb-views {
+    display: flex;
+    gap: 0.2rem;
+    padding: 0.2rem;
+    border-radius: 10px;
+    background: var(--ehb-surface);
+}
+
+.ehb-tab {
+    border: 0;
+    background: transparent;
+    color: var(--ehb-dim);
+    padding: 0.3rem 0.8rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ehb-tab.is-active {
+    background: var(--ehb-accent);
+    color: #fff;
+}
+
+.ehb-search {
+    position: relative;
+    width: 220px;
+}
+
+.ehb-search i {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ehb-dim);
+    pointer-events: none;
+}
+
+.ehb-search input {
+    padding-left: 2rem;
+    background: var(--ehb-surface);
+    color: var(--ehb-text);
+    border-color: var(--ehb-line);
+}
+
+.ehb-filters {
+    display: flex;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+    flex: 1 1 auto;
+}
+
+.ehb-fchip,
+.ehb-chip {
+    border: 1px solid var(--ehb-line);
+    background: transparent;
+    color: var(--ehb-dim);
+    border-radius: 999px;
+    padding: 0.15rem 0.7rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.ehb-fchip.is-active,
+.ehb-chip.is-active,
+.ehb-fchip:hover,
+.ehb-chip:hover {
+    border-color: var(--ehb-accent);
+    color: var(--ehb-text);
+}
+
+.ehb-chips {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+
+.ehb-actions {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.ehb-bulk {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: rgb(255 90 95 / 12%);
+    border-bottom: 1px solid var(--ehb-accent);
+    flex-wrap: wrap;
+}
+
+/* Main area. */
+.ehb-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.ehb-stage {
+    padding: 1rem;
+    overflow: auto;
+    max-height: calc(100vh - 200px);
+}
+
+.ehb-monitor.is-immersive .ehb-stage {
+    max-height: none;
+}
+
+.ehb-rail {
+    border-left: 1px solid var(--ehb-line);
+    background: var(--ehb-surface);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 200px);
+    overflow: hidden;
+}
+
+.ehb-rail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid var(--ehb-line);
+}
+
+.ehb-rail-head h3 {
+    margin: 0;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ehb-dim);
+}
+
+.ehb-alerts {
+    overflow: auto;
+    flex: 0 1 55%;
+    padding: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.ehb-feed {
+    list-style: none;
+    margin: 0;
+    padding: 0.3rem 0.6rem;
+    overflow: auto;
+    flex: 1 1 auto;
+    font-size: 0.8rem;
+}
+
+.ehb-feed li {
+    display: grid;
+    grid-template-columns: 52px 18px 1fr;
+    gap: 0.4rem;
+    padding: 0.25rem 0;
+    border-bottom: 1px dashed var(--ehb-line);
+    animation: ehb-in 0.4s ease;
+}
+
+.ehb-feed time {
+    color: var(--ehb-dim);
+    font-variant-numeric: tabular-nums;
+}
+
+.ehb-feed li.ehb-sev-3 i {
+    color: var(--ehb-crit);
+}
+
+.ehb-feed li.ehb-sev-2 i {
+    color: var(--ehb-warn);
+}
+
+@keyframes ehb-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Alerts. */
+.ehb-alert {
+    display: flex;
+    gap: 0.6rem;
+    padding: 0.6rem 0.7rem;
+    border-radius: 10px;
+    background: var(--ehb-raised);
+    border-left: 4px solid var(--ehb-info);
+}
+
+.ehb-alert.ehb-sev-2 {
+    border-left-color: var(--ehb-warn);
+}
+
+.ehb-alert.ehb-sev-3 {
+    border-left-color: var(--ehb-crit);
+    animation: ehb-flash 2.4s ease-in-out infinite;
+}
+
+.ehb-alert.is-ack {
+    opacity: 0.65;
+    animation: none;
+}
+
+@keyframes ehb-flash {
+    50% {
+        background: rgb(255 77 79 / 18%);
+    }
+}
+
+.ehb-alert > i {
+    margin-top: 0.2rem;
+    color: var(--ehb-dim);
+}
+
+.ehb-alert.ehb-sev-3 > i {
+    color: var(--ehb-crit);
+}
+
+.ehb-alert.ehb-sev-2 > i {
+    color: var(--ehb-warn);
+}
+
+.ehb-alert-main {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.ehb-alert-help {
+    font-size: 0.75rem;
+    margin: 0.15rem 0 0.35rem;
+}
+
+.ehb-alert-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    align-items: center;
+}
+
+.ehb-mini {
+    border: 1px solid var(--ehb-line);
+    background: transparent;
+    color: var(--ehb-text);
+    padding: 0.05rem 0.5rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+
+.ehb-mini:hover {
+    border-color: var(--ehb-accent);
+}
+
+.ehb-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    background: var(--ehb-line);
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.ehb-pill-warn {
+    background: rgb(242 177 52 / 25%);
+    color: var(--ehb-warn);
+}
+
+.ehb-pill-stop {
+    background: rgb(255 77 79 / 25%);
+    color: var(--ehb-crit);
+}
+
+.ehb-pill-esc {
+    background: rgb(90 169 255 / 25%);
+    color: var(--ehb-info);
+}
+
+.ehb-alertbadge {
+    margin-left: auto;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ehb-info);
+    color: #fff;
+}
+
+.ehb-alertbadge.ehb-sev-2 {
+    background: var(--ehb-warn);
+    color: #1b1b1b;
+}
+
+.ehb-alertbadge.ehb-sev-3 {
+    background: var(--ehb-crit);
+}
+
+.ehb-empty,
+.ehb-empty-sm {
+    color: var(--ehb-dim);
+    text-align: center;
+    padding: 2rem 1rem;
+}
+
+.ehb-empty-sm {
+    padding: 0.8rem;
+}
+
+/* The wall of tiles. */
+.ehb-wall {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 0.7rem;
+}
+
+.ehb-wall.is-empty {
+    display: block;
+}
+
+.ehb-monitor[data-density="compact"] .ehb-wall {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 0.4rem;
+}
+
+.ehb-monitor[data-density="compact"] .ehb-tile-sub,
+.ehb-monitor[data-density="compact"] .ehb-icons {
+    display: none;
+}
+
+.ehb-tile {
+    position: relative;
+    padding: 0.7rem 0.8rem 0.6rem;
+    border-radius: var(--ehb-radius);
+    background: var(--ehb-surface);
+    border: 1px solid var(--ehb-line);
+    border-top: 3px solid var(--ehb-ok);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ehb-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--ehb-shadow);
+}
+
+.ehb-tile.ehb-st-idle,
+.ehb-tile.ehb-st-away {
+    border-top-color: var(--ehb-warn);
+}
+
+.ehb-tile.ehb-st-lost {
+    border-top-color: var(--ehb-crit);
+    background: linear-gradient(180deg, rgb(255 77 79 / 12%), var(--ehb-surface));
+}
+
+.ehb-tile.ehb-st-finished {
+    border-top-color: var(--ehb-dim);
+    opacity: 0.7;
+}
+
+.ehb-tile.ehb-sev-3 {
+    box-shadow: 0 0 0 1px var(--ehb-crit), 0 0 18px rgb(255 77 79 / 35%);
+}
+
+.ehb-tile.is-selected {
+    outline: 2px solid var(--ehb-accent);
+}
+
+.ehb-sel {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    margin: 0;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.ehb-tile:hover .ehb-sel,
+.ehb-tile.is-selected .ehb-sel,
+.ehb-tile:focus-within .ehb-sel {
+    opacity: 1;
+}
+
+.ehb-tile-head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.ehb-tile-id {
+    min-width: 0;
+}
+
+.ehb-name {
+    font-weight: 650;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ehb-tile-sub {
+    font-size: 0.75rem;
+}
+
+.ehb-avatar {
+    --h: 200;
+
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.8rem;
+    color: #fff;
+    background: hsl(var(--h) 55% 42%);
+}
+
+.ehb-chip-status {
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ehb-ok);
+}
+
+.ehb-chip-status.ehb-st-idle,
+.ehb-chip-status.ehb-st-away {
+    color: var(--ehb-warn);
+}
+
+.ehb-chip-status.ehb-st-lost {
+    color: var(--ehb-crit);
+}
+
+.ehb-chip-status.ehb-st-finished {
+    color: var(--ehb-dim);
+}
+
+.ehb-progress {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--ehb-line);
+    margin: 0.55rem 0 0.4rem;
+    overflow: hidden;
+}
+
+.ehb-progress span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--ehb-accent), #ff8a5f);
+    transition: width 0.6s ease;
+}
+
+.ehb-tile-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.ehb-left {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+.ehb-left.is-low {
+    color: var(--ehb-warn);
+}
+
+.ehb-left.is-over {
+    color: var(--ehb-crit);
+}
+
+.ehb-icons {
+    display: inline-flex;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+}
+
+.ehb .is-ok {
+    color: var(--ehb-ok);
+}
+
+.ehb .is-warn {
+    color: var(--ehb-warn);
+}
+
+.ehb .is-crit {
+    color: var(--ehb-crit);
+}
+
+.ehb .is-dim {
+    color: var(--ehb-dim);
+}
+
+/* Table. */
+.ehb-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.ehb-table th,
+.ehb-table td {
+    padding: 0.45rem 0.6rem;
+    border-bottom: 1px solid var(--ehb-line);
+    vertical-align: middle;
+}
+
+.ehb-table th button {
+    border: 0;
+    background: transparent;
+    color: var(--ehb-dim);
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+}
+
+.ehb-table th button.is-active {
+    color: var(--ehb-text);
+}
+
+.ehb-table th i {
+    margin-left: 0.3rem;
+    opacity: 0.6;
+}
+
+.ehb-table tbody tr {
+    cursor: pointer;
+}
+
+.ehb-table tbody tr:hover,
+.ehb-table tbody tr.is-selected {
+    background: var(--ehb-raised);
+}
+
+.ehb-table .ehb-prog {
+    min-width: 110px;
+}
+
+.ehb-table .ehb-progress {
+    margin: 0 0 2px;
+}
+
+.ehb-table tr.ehb-sev-3 td:first-child {
+    box-shadow: inset 3px 0 var(--ehb-crit);
+}
+
+/* Swimlanes. */
+.ehb-lane-scale {
+    display: flex;
+    justify-content: space-between;
+    margin-left: 160px;
+    color: var(--ehb-dim);
+    font-size: 0.72rem;
+}
+
+.ehb-lane {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.2rem 0;
+    cursor: pointer;
+}
+
+.ehb-lane:hover {
+    background: var(--ehb-raised);
+}
+
+.ehb-lane-name {
+    flex: 0 0 150px;
+    font-size: 0.82rem;
+}
+
+.ehb-lane-track {
+    position: relative;
+    flex: 1 1 auto;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--ehb-surface);
+    border: 1px solid var(--ehb-line);
+}
+
+.ehb-lane.ehb-st-lost .ehb-lane-track {
+    border-color: var(--ehb-crit);
+}
+
+.ehb-tick {
+    position: absolute;
+    top: 3px;
+    width: 4px;
+    height: 14px;
+    border-radius: 2px;
+    background: var(--ehb-info);
+}
+
+.ehb-tick.ehb-sev-2 {
+    background: var(--ehb-warn);
+}
+
+.ehb-tick.ehb-sev-3 {
+    background: var(--ehb-crit);
+    height: 18px;
+    top: 1px;
+}
+
+.ehb-now {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--ehb-accent);
+}
+
+/* Device view. */
+.ehb-devices {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0.8rem;
+}
+
+.ehb-dcard {
+    padding: 0.8rem 1rem;
+    border-radius: var(--ehb-radius);
+    background: var(--ehb-surface);
+    border: 1px solid var(--ehb-line);
+}
+
+.ehb-dcard h3,
+.ehb-h3 {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ehb-dim);
+    margin: 0 0 0.6rem;
+}
+
+.ehb-pad {
+    padding: 1rem 0 0.3rem;
+}
+
+.ehb-dbar {
+    display: grid;
+    grid-template-columns: 110px 1fr 34px;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.3rem 0;
+    font-size: 0.82rem;
+}
+
+.ehb-dbar > div {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--ehb-line);
+    overflow: hidden;
+}
+
+.ehb-dbar i {
+    display: block;
+    height: 100%;
+    background: var(--ehb-info);
+}
+
+.ehb-dbar.ok i {
+    background: var(--ehb-ok);
+}
+
+.ehb-dbar.warn i {
+    background: var(--ehb-warn);
+}
+
+.ehb-dbar.crit i {
+    background: var(--ehb-crit);
+}
+
+.ehb-dbar b {
+    text-align: right;
+}
+
+.ehb-wall-compact {
+    margin-top: 0.5rem;
+}
+
+/* The learner drawer. */
+.ehb-drawer {
+    /* Fixed to the window, so a narrow parent in the page layout can never squeeze it. */
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    /* Nearly half the window, never under 400px, at most 1100px, never wider than the window. The dashboard script
+       sets the same width on the element, so a cached stylesheet cannot make it narrow. */
+    width: clamp(400px, 45vw, 1100px);
+    max-width: 100vw;
+    background: var(--ehb-surface);
+    border-left: 1px solid var(--ehb-line);
+    box-shadow: var(--ehb-shadow);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    z-index: 20;
+}
+
+.ehb-drawer.is-open {
+    transform: none;
+}
+
+.ehb-drawer-head {
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--ehb-line);
+}
+
+.ehb-drawer-title {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.ehb-drawer-tabs {
+    display: flex;
+    gap: 0.2rem;
+    padding: 0.4rem 0.8rem 0;
+    border-bottom: 1px solid var(--ehb-line);
+    flex-wrap: wrap;
+}
+
+.ehb-drawer-tabs button {
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--ehb-dim);
+    padding: 0.4rem 0.7rem;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.ehb-drawer-tabs button[aria-selected="true"] {
+    color: var(--ehb-text);
+    border-bottom-color: var(--ehb-accent);
+}
+
+.ehb-drawer-body {
+    padding: 1rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-wrap: anywhere;
+}
+
+.ehb-ov-top {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.ehb-ov-ring {
+    position: relative;
+    width: 64px;
+    height: 64px;
+}
+
+.ehb-ov-ring b {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    color: var(--ehb-text);
+}
+
+.ehb-ov-time {
+    margin-left: auto;
+    text-align: right;
+}
+
+.ehb-ov-time b {
+    display: block;
+    font-size: 1.6rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.ehb-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin: 0;
+}
+
+.ehb-fact {
+    padding: 0.5rem 0.7rem;
+    border-radius: 9px;
+    background: var(--ehb-raised);
+}
+
+.ehb-fact dt {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ehb-dim);
+}
+
+.ehb-fact dd {
+    margin: 0;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.ehb-fact.is-warn dd {
+    color: var(--ehb-warn);
+}
+
+.ehb-fact.is-crit dd {
+    color: var(--ehb-crit);
+}
+
+.ehb-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 0.9rem;
+    border-left: 2px solid var(--ehb-line);
+}
+
+.ehb-timeline li {
+    position: relative;
+    padding: 0.3rem 0 0.3rem 0.6rem;
+}
+
+.ehb-timeline li::before {
+    content: "";
+    position: absolute;
+    left: -1.35rem;
+    top: 0.8rem;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ehb-info);
+}
+
+.ehb-timeline li.ehb-sev-2::before {
+    background: var(--ehb-warn);
+}
+
+.ehb-timeline li.ehb-sev-3::before {
+    background: var(--ehb-crit);
+}
+
+.ehb-shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.5rem;
+}
+
+.ehb-shot {
+    display: block;
+    border: 1px solid var(--ehb-line);
+    border-radius: 8px;
+    background: var(--ehb-raised);
+    padding: 0;
+    overflow: hidden;
+    cursor: zoom-in;
+    color: var(--ehb-dim);
+    font-size: 0.72rem;
+}
+
+.ehb-shot img,
+.ehb-shot-full {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.ehb-btnrow {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.6rem;
+}
+
+.ehb-danger-h {
+    color: var(--ehb-crit);
+}
+
+.ehb-block-warn {
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+    padding: 0.8rem 1rem;
+    border-radius: 10px;
+    background: rgb(255 77 79 / 12%);
+    border: 1px solid var(--ehb-crit);
+    margin-bottom: 1rem;
+}
+
+/* Modals, palette, toasts. */
+.ehb-modal-host {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+}
+
+.ehb-modal {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 4vh 1rem;
+    overflow: auto;
+}
+
+.ehb-modal-back {
+    position: fixed;
+    inset: 0;
+    background: rgb(5 10 20 / 65%);
+    backdrop-filter: blur(3px);
+}
+
+.ehb-modal-box {
+    position: relative;
+    width: min(640px, 100%);
+    border-radius: 14px;
+    background: var(--ehb-surface);
+    border: 1px solid var(--ehb-line);
+    box-shadow: var(--ehb-shadow);
+    animation: ehb-in 0.2s ease;
+}
+
+.ehb-modal-sm .ehb-modal-box {
+    width: min(420px, 100%);
+}
+
+.ehb-modal-lg .ehb-modal-box {
+    width: min(860px, 100%);
+}
+
+.ehb-modal-xl .ehb-modal-box {
+    width: min(1100px, 100%);
+}
+
+.ehb-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--ehb-line);
+}
+
+.ehb-modal-head h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.ehb-modal-body {
+    padding: 1rem;
+    max-height: 72vh;
+    overflow: auto;
+}
+
+.ehb-modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.7rem 1rem;
+    border-top: 1px solid var(--ehb-line);
+}
+
+.ehb-modal-foot:empty {
+    display: none;
+}
+
+.ehb-form label {
+    font-weight: 600;
+    font-size: 0.82rem;
+    margin-bottom: 0.2rem;
+}
+
+.ehb-form .form-control,
+.ehb-form .form-select,
+.ehb-modal .form-control,
+.ehb-modal .form-select {
+    background: var(--ehb-raised);
+    color: var(--ehb-text);
+    border-color: var(--ehb-line);
+}
+
+.ehb-setting {
+    display: grid;
+    grid-template-columns: 1fr 160px;
+    gap: 0.8rem;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--ehb-line);
+}
+
+.ehb-recipient {
+    padding: 0.5rem 0.8rem;
+    border-radius: 9px;
+    background: var(--ehb-raised);
+}
+
+.ehb-palette {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 12vh;
+    background: rgb(5 10 20 / 55%);
+}
+
+.ehb-palette-box {
+    width: min(560px, 92%);
+    border-radius: 14px;
+    background: var(--ehb-surface);
+    border: 1px solid var(--ehb-line);
+    box-shadow: var(--ehb-shadow);
+    padding: 0.7rem;
+}
+
+.ehb-palette-box ul {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    max-height: 50vh;
+    overflow: auto;
+}
+
+.ehb-palette-box li {
+    padding: 0.45rem 0.7rem;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.ehb-palette-box li i {
+    width: 1.4rem;
+    color: var(--ehb-dim);
+}
+
+.ehb-palette-box li.is-active,
+.ehb-palette-box li:hover {
+    background: var(--ehb-raised);
+}
+
+.ehb-toasts {
+    position: absolute;
+    left: 50%;
+    bottom: 1rem;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    z-index: 60;
+    pointer-events: none;
+}
+
+.ehb-toast {
+    padding: 0.5rem 0.9rem;
+    border-radius: 10px;
+    background: var(--ehb-raised);
+    border: 1px solid var(--ehb-line);
+    box-shadow: var(--ehb-shadow);
+    animation: ehb-in 0.25s ease;
+}
+
+.ehb-toast-ok i {
+    color: var(--ehb-ok);
+}
+
+.ehb-toast-warn i {
+    color: var(--ehb-warn);
+}
+
+.ehb-toast-err {
+    border-color: var(--ehb-crit);
+}
+
+.ehb-toast-err i {
+    color: var(--ehb-crit);
+}
+
+/* Incident log. */
+.ehb-inc-tools {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.8rem;
+}
+
+.ehb-inc {
+    padding: 0.7rem 0.9rem;
+    border-radius: 10px;
+    background: var(--ehb-raised);
+    border-left: 4px solid var(--ehb-info);
+    margin-bottom: 0.6rem;
+}
+
+.ehb-inc.ehb-sev-2 {
+    border-left-color: var(--ehb-warn);
+}
+
+.ehb-inc.ehb-sev-3 {
+    border-left-color: var(--ehb-crit);
+}
+
+.ehb-inc p {
+    margin: 0.3rem 0;
+}
+
+.ehb-res {
+    color: var(--ehb-ok);
+}
+
+.ehb-hist {
+    padding: 0.4rem 0.6rem;
+    border-radius: 8px;
+    background: var(--ehb-raised);
+    margin-bottom: 0.3rem;
+}
+
+.ehb-hist.ehb-lvl-critical {
+    border-left: 3px solid var(--ehb-crit);
+}
+
+.ehb-hist.ehb-lvl-warning {
+    border-left: 3px solid var(--ehb-warn);
+}
+
+.ehb-trail {
+    margin-top: 0.4rem;
+    padding-left: 0.8rem;
+    border-left: 2px solid var(--ehb-line);
+    font-size: 0.8rem;
+}
+
+.ehb-link {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.7rem;
+    border-radius: 9px;
+    background: var(--ehb-raised);
+    margin-bottom: 0.4rem;
+}
+
+.ehb-keys {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.3rem 1rem;
+}
+
+/* The report inside the dashboard. */
+.ehb-report-tools {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.8rem;
+}
+
+.ehb-rep h1 {
+    font-size: 1.5rem;
+}
+
+.ehb-rep h2 {
+    font-size: 1.05rem;
+    margin: 1.6rem 0 0.5rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 2px solid var(--ehb-accent);
+}
+
+.ehb-rep table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.5rem 0;
+}
+
+.ehb-rep th,
+.ehb-rep td {
+    padding: 0.35rem 0.6rem;
+    text-align: left;
+    border-bottom: 1px solid var(--ehb-line);
+    vertical-align: top;
+}
+
+.ehb-rep thead th {
+    background: var(--ehb-raised);
+    font-size: 0.8rem;
+}
+
+.ehb-rep-kv th {
+    width: 42%;
+    font-weight: 600;
+    color: var(--ehb-dim);
+}
+
+.ehb-rep-bar {
+    display: block;
+    height: 12px;
+    border-radius: 6px;
+    background: var(--ehb-accent);
+    min-width: 2px;
+}
+
+.ehb-rep-bars th {
+    width: 80px;
+    font-weight: 500;
+}
+
+.ehb-rep-verdict {
+    padding: 0.9rem 1.1rem;
+    border-radius: 10px;
+    border-left: 6px solid var(--ehb-dim);
+    background: var(--ehb-raised);
+}
+
+.ehb-rep-smooth {
+    border-color: var(--ehb-ok);
+}
+
+.ehb-rep-minor {
+    border-color: var(--ehb-warn);
+}
+
+.ehb-rep-disrupted {
+    border-color: #e8590c;
+}
+
+.ehb-rep-compromised {
+    border-color: var(--ehb-crit);
+}
+
+/* The operations center. */
+.ehb-ops {
+    border-radius: var(--ehb-radius);
+    padding: 1.2rem;
+}
+
+.ehb-ops-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+}
+
+.ehb-ops-title {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.ehb-ops-title i {
+    color: var(--ehb-accent);
+}
+
+.ehb-ops-sub {
+    margin: 0.3rem 0 0;
+    color: var(--ehb-dim);
+}
+
+.ehb-ops-now {
+    color: var(--ehb-dim);
+    font-variant-numeric: tabular-nums;
+}
+
+.ehb-ops-h {
+    margin: 1.4rem 0 0.7rem;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.ehb-ops-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0.8rem;
+}
+
+.ehb-ops-card {
+    display: block;
+    padding: 0.9rem 1rem;
+    border-radius: var(--ehb-radius);
+    background: var(--ehb-surface);
+    border: 1px solid var(--ehb-line);
+    color: var(--ehb-text);
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+a.ehb-ops-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--ehb-shadow);
+    color: var(--ehb-text);
+}
+
+.ehb-ops-card-live {
+    border-top: 3px solid var(--ehb-ok);
+}
+
+.ehb-ops-card.ehb-ops-hot {
+    border-top-color: var(--ehb-crit);
+    box-shadow: 0 0 0 1px var(--ehb-crit), 0 0 20px rgb(255 77 79 / 25%);
+}
+
+.ehb-ops-card-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.ehb-ops-course {
+    color: var(--ehb-dim);
+    font-size: 0.8rem;
+}
+
+.ehb-ops-name {
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin: 0.2rem 0 0.5rem;
+}
+
+.ehb-ops-stats {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+}
+
+.ehb-text-lost {
+    color: var(--ehb-crit);
+}
+
+.ehb-text-idle {
+    color: var(--ehb-warn);
+}
+
+.ehb-ops-time {
+    color: var(--ehb-dim);
+    font-size: 0.8rem;
+    margin-top: 0.4rem;
+}
+
+.ehb-ops-actions {
+    display: flex;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+}
+
+/* What the learner sees. */
+.ehb-stu {
+    color: var(--ehb-text);
+    font-size: 15px;
+}
+
+.ehb-stu-badge {
+    position: fixed;
+    left: 12px;
+    bottom: 12px;
+    z-index: 1030;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.4rem 0.3rem 0.8rem;
+    border-radius: 999px;
+    /* The badge stays dark on purpose: it stands out on any page. */
+    background: rgb(15 22 35 / 92%);
+    color: #fff;
+    font-size: 0.78rem;
+    box-shadow: 0 8px 30px rgb(0 0 0 / 35%);
+}
+
+.ehb-stu-badge .ehb-dot {
+    color: #2fbf8a;
+}
+
+.ehb-stu-help {
+    border: 0;
+    border-radius: 999px;
+    padding: 0.25rem 0.8rem;
+    background: var(--ehb-accent);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Messages from the proctor: white card, a thick band in the level colour, a tinted header and a large icon. */
+.ehb-stu-msg {
+    --lvl: var(--ehb-info);
+    --lvl-tint: #e8f1fb;
+    position: fixed;
+    z-index: 1060;
+    background: #fff;
+    color: var(--ehb-text);
+    border: 2px solid var(--lvl);
+    border-left-width: 8px;
+    border-radius: 12px;
+    box-shadow: var(--ehb-shadow);
+    width: min(460px, calc(100vw - 24px));
+    font-size: 1rem;
+    overflow: hidden;
+    animation: ehb-in 0.3s ease, ehb-stu-ring 1.2s ease 0.3s 2;
+}
+
+.ehb-stu-msg.ehb-lvl-warning {
+    --lvl: var(--ehb-warn);
+    --lvl-tint: #fff4e0;
+}
+
+.ehb-stu-msg.ehb-lvl-critical {
+    --lvl: var(--ehb-crit);
+    --lvl-tint: #fde8e8;
+}
+
+@keyframes ehb-stu-ring {
+    0%,
+    100% {
+        box-shadow: var(--ehb-shadow);
+    }
+
+    50% {
+        box-shadow: var(--ehb-shadow), 0 0 0 8px color-mix(in srgb, var(--lvl) 30%, transparent);
+    }
+}
+
+/* Short notes appear top centre, where the eye goes first, and never under a side message. */
+.ehb-stu-toast {
+    left: 0;
+    right: 0;
+    top: 16px;
+    margin: 0 auto;
+}
+
+/* With a side message open, short notes centre in the space beside it. */
+.ehb-stu:has(.ehb-stu-drawer) .ehb-stu-toast {
+    right: min(420px, 100vw);
+}
+
+.ehb-stu-drawer {
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: min(420px, 100vw);
+    border-radius: 0;
+    border-width: 0 0 0 8px;
+}
+
+.ehb-stu-modal {
+    left: 50%;
+    top: 18vh;
+    transform: translateX(-50%);
+    width: min(560px, calc(100vw - 24px));
+    font-size: 1.05rem;
+}
+
+.ehb-stu-back {
+    position: fixed;
+    inset: 0;
+    z-index: 1055;
+    background: rgb(16 24 40 / 55%);
+}
+
+.ehb-stu-msg-head {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.85rem 1rem;
+    background: var(--lvl-tint);
+    border-bottom: 1px solid color-mix(in srgb, var(--lvl) 25%, transparent);
+    font-size: 1.1rem;
+    color: var(--ehb-text);
+}
+
+.ehb-stu-msg-head i {
+    color: var(--lvl);
+    font-size: 1.5rem;
+}
+
+.ehb-stu-msg-body {
+    padding: 0.9rem 1rem 1rem;
+    white-space: pre-wrap;
+    line-height: 1.5;
+}
+
+.ehb-stu-msg-foot {
+    padding: 0 1rem 1rem;
+    text-align: right;
+}
+
+.ehb-stu .ehb-stu-msg-foot .btn,
+.ehb-stu .ehb-stu-msg-foot .btn:hover {
+    background: var(--lvl);
+    border-color: var(--lvl);
+    color: #fff;
+    font-weight: 700;
+    padding: 0.45rem 1.2rem;
+}
+
+.ehb-stu-x {
+    margin-left: auto;
+    border: 0;
+    background: transparent;
+    color: var(--ehb-dim);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* Focus moves to messages and the lock screen for screen readers; the level colours already mark them. */
+.ehb-stu-msg:focus,
+.ehb-stu-lock:focus {
+    outline: none;
+}
+
+/* Lock and block: the whole page goes quiet behind a light screen with one clear message. */
+.ehb-stu-lock {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: rgb(244 246 250 / 97%);
+    color: var(--ehb-text);
+    text-align: center;
+}
+
+.ehb-stu-lock-box {
+    max-width: 560px;
+    padding: 2rem 2rem 1.75rem;
+    background: #fff;
+    border: 1px solid var(--ehb-line);
+    border-top: 6px solid var(--ehb-accent);
+    border-radius: 16px;
+    box-shadow: var(--ehb-shadow);
+}
+
+.ehb-stu-lock[data-reason="screen"] .ehb-stu-lock-box {
+    border-top-color: var(--ehb-info);
+}
+
+.ehb-stu-lock-box i {
+    font-size: 3rem;
+    color: var(--ehb-accent);
+    margin-bottom: 1rem;
+}
+
+.ehb-stu-lock[data-reason="screen"] .ehb-stu-lock-box i {
+    color: var(--ehb-info);
+}
+
+.ehb-stu-lock-box h2 {
+    font-size: 1.6rem;
+    color: var(--ehb-text);
+}
+
+.ehb-stu-lock-box p {
+    font-size: 1.05rem;
+    color: var(--ehb-text);
+}
+
+.ehb-stu-hint {
+    color: var(--ehb-crit);
+    font-weight: 600;
+}
+
+.ehb-stu-consent,
+.ehb-stu-helpbox {
+    position: fixed;
+    z-index: 1060;
+    right: 16px;
+    bottom: 64px;
+    width: min(400px, calc(100vw - 32px));
+    padding: 1rem;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ehb-text);
+    border: 2px solid var(--ehb-info);
+    border-left-width: 8px;
+    box-shadow: var(--ehb-shadow);
+}
+
+.ehb-stu-consent .btn,
+.ehb-stu-helpbox .btn {
+    margin-top: 0.6rem;
+}
+
+.ehb-stu-helpbox textarea {
+    width: 100%;
+    background: #fff;
+    color: var(--ehb-text);
+    border: 1px solid var(--ehb-line);
+    border-radius: 8px;
+    padding: 0.4rem;
+}
+
+.ehb-stu-cam {
+    position: fixed;
+    left: 12px;
+    bottom: 56px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+@media (max-width: 1100px) {
+    .ehb-main {
+        grid-template-columns: 1fr;
+    }
+
+    .ehb-rail {
+        border-left: 0;
+        border-top: 1px solid var(--ehb-line);
+        max-height: none;
+    }
+
+    .ehb-stage {
+        max-height: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ehb *,
+    .ehb-stu * {
+        animation: none;
+        transition: none;
+    }
+}
+
+@media print {
+    .ehb-top,
+    .ehb-bar,
+    .ehb-rail,
+    .ehb-report-tools {
+        display: none;
+    }
+}
+
+.ehb-drawer-body .ehb-h3 {
+    margin: 1.1rem 0 0.5rem;
+}
+
+.ehb-drawer-body > .ehb-ov-top + .ehb-h3 {
+    margin-top: 0.4rem;
+}
+
+/* The link staff see on the quiz page. */
+.ehb-qlink {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1030;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.4rem;
+    background: transparent;
+}
+
+.ehb-qlink a {
+    text-decoration: none;
+    border-radius: 999px;
+    box-shadow: var(--ehb-shadow);
+    font-weight: 700;
+}
+
+.ehb-qlink-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1.1rem;
+    background: var(--ehb-accent);
+    color: #fff;
+}
+
+.ehb-qlink-main.is-live {
+    background: var(--ehb-crit);
+}
+
+.ehb-qlink-main .ehb-dot {
+    color: #fff;
+}
+
+.ehb-qlink-sub {
+    padding: 0.3rem 0.9rem;
+    background: var(--ehb-surface);
+    color: var(--ehb-text);
+    border: 1px solid var(--ehb-line);
+    font-size: 0.85rem;
+}
+
+.ehb-qlink a:hover {
+    color: #fff;
+    filter: brightness(1.1);
+}
+
+.ehb-qlink .ehb-qlink-sub:hover {
+    color: var(--ehb-text);
+}
+
+.ehb-drawer-tabs {
+    flex: 0 0 auto;
+}
+
+.ehb-drawer-head > * {
+    min-width: 0;
+}
+
+.ehb-drawer-head .ehb-btnrow,
+.ehb-drawer-head .ehb-actions {
+    flex-wrap: wrap;
+}
+
+/* Live view of a shared screen, in the learner drawer. */
+.ehb-live {
+    margin: 0 0 16px;
+    border: 1px solid var(--ehb-line);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--ehb-surface);
+}
+
+.ehb-live-frame {
+    background: #0b0f14;
+    aspect-ratio: 16 / 10;
+    display: grid;
+    place-items: center;
+}
+
+.ehb-live-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.ehb-live-wait {
+    color: #c9d1d9;
+    padding: 24px;
+    text-align: center;
+    max-width: 420px;
+}
+
+.ehb-live-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+}
+
+/* Tells the learner that a proctor is watching live. */
+.ehb-stu-livelabel {
+    margin-left: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #c62828;
+    color: #fff;
+    font-weight: 600;
+}
+
+/* Alert buttons in the narrower drawer keep their words on one line. */
+.ehb-drawer .ehb-alert-btns .btn {
+    white-space: nowrap;
+}
+
+/* Screens tab: sharing state, the live view and the screenshot timeline. */
+.ehb-screen-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--ehb-raised);
+}
+
+.ehb-screen-status.is-on {
+    background: color-mix(in srgb, var(--ehb-ok) 14%, transparent);
+}
+
+.ehb-live-frame video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    background: #0b0f14;
+}
+
+.ehb-shotview-img {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--ehb-line);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #0b0f14;
+    cursor: zoom-in;
+}
+
+.ehb-shotview-img img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: contain;
+}
+
+.ehb-shotview-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.ehb-shotview-bar .form-range {
+    flex: 1;
+}
+
+.ehb-shotview-time {
+    font-size: 0.8rem;
+    color: var(--ehb-dim);
+    white-space: nowrap;
+}
+
+/* The learner's request card when a proctor asks: in the middle of the screen, hard to miss. */
+.ehb-stu-consent.is-requested {
+    left: 50%;
+    right: auto;
+    top: 20vh;
+    bottom: auto;
+    transform: translateX(-50%);
+    width: min(480px, calc(100vw - 24px));
+    font-size: 1.05rem;
+}
+
+.ehb-stu-asked {
+    font-weight: 700;
+    color: var(--ehb-info);
+}
+
+.ehb-stu .ehb-stu-sharebtn {
+    background: #0f6cbf;
+}
+
+/* The badge while the screen is shared, with a way to stop. */
+.ehb-stu-sharelabel {
+    color: #7ee2b8;
+    font-weight: 600;
+}
+
+.ehb-stu .ehb-stu-stopbtn {
+    background: #5b6475;
+}
+
+/* The separate screen sharing window. */
+.ehb-stu-capture {
+    max-width: 460px;
+    margin: 24px auto;
+    padding: 24px;
+    background: #fff;
+    border: 2px solid var(--ehb-info);
+    border-left-width: 8px;
+    border-radius: 12px;
+    box-shadow: var(--ehb-shadow);
+}
+
+.ehb-stu-capstatus {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #fff4e0;
+    font-weight: 600;
+}
+
+.ehb-stu-capstatus.is-on {
+    background: #e3f6ec;
+    color: #0f6b45;
+}
+
+.ehb-stu-capactions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.ehb-stu-capkeep {
+    font-size: 0.9rem;
+    color: var(--ehb-dim);
+}
+
+/* The layer at the end of the page that holds the drawer, dialogs, toasts and command palette. */
+.ehb-portal {
+    height: 0;
+    background: transparent;
+}
+
+.ehb-portal .ehb-drawer {
+    z-index: 1050;
+}
+
+.ehb-portal .ehb-modal-host,
+.ehb-portal .ehb-palette {
+    position: fixed;
+    z-index: 1060;
+}
+
+.ehb-portal .ehb-toasts {
+    position: fixed;
+    z-index: 1070;
+}
+
+/* The time extension field and its button stay on one line. */
+.ehb-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ehb-inline .form-control {
+    width: 90px;
+}
