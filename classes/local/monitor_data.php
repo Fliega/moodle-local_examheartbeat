@@ -179,7 +179,7 @@ class monitor_data {
             'kpis' => $kpi + [
                 'live' => $live,
                 'avgprogress' => logic::progress_percent($kpi['answered'], $kpi['questions']),
-                'alertcounts' => alerts::open_counts($quizid),
+                'alertcounts' => alerts::open_counts($quizid, $allowed),
             ],
             'series' => stats::series($quizid, $now, 30),
             'lastevent' => $lastevent,

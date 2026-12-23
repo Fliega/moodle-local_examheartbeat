@@ -63,8 +63,17 @@ if ($zip) {
     $path = $dir . '/screenshots.zip';
     $count = screenshots::zip($sessions, $names, $path);
     foreach ($sessions as $s) {
-        events::log((int) $quiz->id, (int) $s->id, (int) $s->userid, 'screens_downloaded', logic::SEV_INFO,
-            $sessionid ? 'learner' : 'whole quiz', '', (int) $USER->id, $now);
+        events::log(
+            (int) $quiz->id,
+            (int) $s->id,
+            (int) $s->userid,
+            'screens_downloaded',
+            logic::SEV_INFO,
+            $sessionid ? 'learner' : 'whole quiz',
+            '',
+            (int) $USER->id,
+            $now
+        );
     }
     $label = $sessionid ? ($names[(int) reset($sessions)->userid] ?? 'learner') : get_string('sg_all', 'local_examheartbeat');
     $filename = clean_filename(format_string($quiz->name) . ' - ' . $label . ' - screenshots') . '.zip';

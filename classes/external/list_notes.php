@@ -56,10 +56,11 @@ class list_notes extends external_api {
     public static function execute(int $cmid, int $userid, int $noteid): array {
         $p = self::validate_parameters(self::execute_parameters(), compact('cmid', 'userid', 'noteid'));
         [, $cm, $quiz, $context] = access::load($p['cmid'], 'local/examheartbeat:view');
+        $allowed = access::allowed_userids($cm, $context);
         if ($p['noteid']) {
+            access::require_visible(notes::learner($p['noteid'], (int) $quiz->id), $allowed);
             return ['data' => json_encode(notes::history($p['noteid'], (int) $quiz->id))];
         }
-        $allowed = access::allowed_userids($cm, $context);
         return ['data' => json_encode(notes::all((int) $quiz->id, $allowed, $p['userid']))];
     }
 

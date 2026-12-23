@@ -28,6 +28,9 @@ class screenshots {
     /** @var int Largest accepted image in bytes. */
     public const MAXBYTES = 614400;
 
+    /** @var int Most scheduled screenshots kept per attempt: about seven hours at the shortest interval of five seconds. */
+    public const MAXPERATTEMPT = 5000;
+
     /** @var string File area name. */
     public const AREA = 'screenshot';
 
@@ -36,7 +39,7 @@ class screenshots {
      *
      * @param \stdClass $session The learner's session.
      * @param string $base64 Image data, with or without a data URL prefix.
-     * @param string $reason Why it was taken: periodic, requested, alert or manual.
+     * @param string $reason Why it was taken: periodic or requested.
      * @param int $width Image width.
      * @param int $height Image height.
      * @param int $now Current time.
@@ -46,10 +49,12 @@ class screenshots {
         global $DB;
         $base64 = preg_replace('#^data:image/jpeg;base64,#', '', $base64);
         $binary = base64_decode($base64, true);
-        if ($binary === false
+        if (
+            $binary === false
                 || strlen($binary) < 100
                 || strlen($binary) > self::MAXBYTES
-                || substr($binary, 0, 3) !== "\xFF\xD8\xFF") {
+                || substr($binary, 0, 3) !== "\xFF\xD8\xFF"
+        ) {
             throw new \moodle_exception('badscreenshot', 'local_examheartbeat');
         }
         $cfg = config_manager::get((int) $session->quizid);
@@ -57,12 +62,15 @@ class screenshots {
             'SELECT MAX(timecreated) FROM {local_examheartbeat_shot} WHERE sessionid = :sessionid',
             ['sessionid' => $session->id]
         );
-        $reason = in_array($reason, ['periodic', 'requested', 'alert', 'manual'], true) ? $reason : 'periodic';
-        if ($reason === 'periodic' && $last && $now - (int) $last < max(4, (int) ($cfg['shotinterval'] / 2))) {
-            throw new \moodle_exception('screenshottoofast', 'local_examheartbeat');
-        }
-        if ($reason !== 'requested' && $last && $now - (int) $last < 3) {
-            throw new \moodle_exception('screenshottoofast', 'local_examheartbeat');
+        // The browser names the reason. It counts as requested only while a proctor's request is open, once per request.
+        $reason = $reason === 'requested' && commands::take_snapshot_request($session, $now) ? 'requested' : 'periodic';
+        if ($reason === 'periodic') {
+            if ($last && $now - (int) $last < max(4, (int) ($cfg['shotinterval'] / 2))) {
+                throw new \moodle_exception('screenshottoofast', 'local_examheartbeat');
+            }
+            if ($DB->count_records('local_examheartbeat_shot', ['sessionid' => $session->id]) >= self::MAXPERATTEMPT) {
+                throw new \moodle_exception('screenshotlimit', 'local_examheartbeat');
+            }
         }
         $id = $DB->insert_record('local_examheartbeat_shot', (object) [
             'quizid' => $session->quizid,

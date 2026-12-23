@@ -54,8 +54,17 @@ if ($download === 'html') {
     raise_memory_limit(MEMORY_EXTRA);
     $data = learner_report::build($quiz, $session, $withimages, $now);
     $body = fmt::html($data, ['embed' => true, 'cmid' => (int) $cm->id, 'canscreens' => $withimages]);
-    events::log((int) $quiz->id, (int) $session->id, (int) $session->userid, 'learner_report_downloaded', logic::SEV_INFO,
-        $withimages ? 'with screenshots' : 'without screenshots', '', (int) $USER->id, $now);
+    events::log(
+        (int) $quiz->id,
+        (int) $session->id,
+        (int) $session->userid,
+        'learner_report_downloaded',
+        logic::SEV_INFO,
+        $withimages ? 'with screenshots' : 'without screenshots',
+        '',
+        (int) $USER->id,
+        $now
+    );
     $name = clean_filename(
         format_string($quiz->name) . ' - ' . $data['learner']['name'] . ' - attempt ' . $data['attempt']['number']
     );

@@ -29,7 +29,8 @@ A badge tells learners that monitoring is on. Screen sharing is requested with a
 ## Controls
 
 - Retention settings delete old monitoring data and screenshots on a schedule.
-- The privacy provider exports and erases a user's data, and deletes everything for a quiz when its context is erased.
+- The privacy provider exports and erases a user's data, and deletes everything for a quiz when its context is erased. Erasing a staff member keeps the exam record without their id and ends their share links.
+- Deleting a quiz deletes everything recorded about it.
 - Report sharing hides learner names by default.
 - Names can be blurred on the dashboard.
 

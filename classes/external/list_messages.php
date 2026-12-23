@@ -52,8 +52,8 @@ class list_messages extends external_api {
      */
     public static function execute(int $cmid): array {
         $p = self::validate_parameters(self::execute_parameters(), compact('cmid'));
-        [, , $quiz] = access::load($p['cmid'], 'local/examheartbeat:message');
-        return ['data' => json_encode(commands::list_messages((int) $quiz->id))];
+        [, $cm, $quiz, $context] = access::load($p['cmid'], 'local/examheartbeat:message');
+        return ['data' => json_encode(commands::list_messages((int) $quiz->id, access::allowed_userids($cm, $context)))];
     }
 
     /**

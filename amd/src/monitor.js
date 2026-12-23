@@ -21,6 +21,8 @@
  * @author     Fliega (https://github.com/Fliega)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
+/* eslint-disable complexity, no-nested-ternary, promise/always-return */
 import Notification from 'core/notification';
 import * as Api from 'local_examheartbeat/api';
 import {esc, fmtDur, ago, clock, makeT, dom, reconcile, modal, store, debounce} from 'local_examheartbeat/util';
@@ -49,7 +51,7 @@ const CATEGORY_FOR_ALERT = {
 /**
  * Starts the dashboard.
  *
- * @param {Object} cfg Configuration from the server.
+ * @param {Object} options Configuration from the server.
  */
 export const init = (options) => {
     const root = document.querySelector('[data-region="root"]');
@@ -1110,7 +1112,7 @@ export const init = (options) => {
         if (typing || e.ctrlKey || e.metaKey || e.altKey || !regions.modal.hidden || !regions.palette.hidden) {
             return;
         }
-        const views = {1: 'wall', 2: 'table', 3: 'lanes', 4: 'devices'};
+        const views = {"1": 'wall', "2": 'table', "3": 'lanes', "4": 'devices'};
         const keys = {
             b: 'broadcast',
             n: 'newincident',
@@ -1153,7 +1155,7 @@ export const init = (options) => {
         } else if (cfg.open === 'incidents' && cfg.caps.annotate) {
             Panels.openIncidents(ctx);
         }
-    });
+    }).catch(Notification.exception);
     loadNotes();
     setInterval(loadNotes, 30000);
 };

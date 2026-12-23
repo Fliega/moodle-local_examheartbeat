@@ -1,5 +1,20 @@
 # Changes
 
+## 1.4.1
+
+Security fixes. Please update.
+
+- **Separate groups**: the dashboard failed for teachers limited to their own groups, and incident histories, incidents, alerts, messages, alert counts, screenshot files and alert notifications did not respect the groups everywhere. They do now.
+- **Blocks hold**: only *Allow to continue* releases a blocked learner. Locking and unlocking, for one learner or for everyone, no longer touches a block.
+- **Share links**: only a hash of the link is stored, so the address is shown once, when it is created. A link lasts 90 days at most, shows the learners its creator may see, and works only while the creator may share the report. Creating a link and switching it off are logged. Links already sent keep working; those without an end now end after 90 days.
+- **Screenshots**: one counts as requested only after a proctor asked for it, once per request. There is an upper limit per attempt, and nothing is stored while monitoring is off.
+- **Limits**: 20 report emails an hour per person, and an upper limit for timeline entries per attempt, both far above what an exam needs.
+- **List of learners** (`learners.php`): needs the permission to see the report or the screenshots, as its links already did.
+- **Deleted quizzes**: everything recorded about a quiz is deleted with it. The cleanup task removes what deleted courses leave behind and applies the retention period to messages and ended share links. The upgrade removes old leftovers.
+- **Privacy**: the export has the screenshot files, messages and receipts, and what staff did. Staff are found and erased in the incident history, share links and live video details too. Erasing someone in one quiz no longer touches their receipts in other quizzes.
+- **Extend time** works again from the dashboard.
+- Risks of the capabilities `message`, `override`, `configure` and `annotate` corrected.
+
 ## 1.4.0
 
 - **Sharing survives page changes.** A browser ends screen sharing whenever a page closes, and Moodle loads a new page for every quiz page, so learners were asked again on every page. Sharing now runs in a small separate window (`capture.php`) for the whole attempt; quiz pages hear from it (BroadcastChannel) and do not ask again. It takes the screenshots, serves the live view and video, reports through the new service `screen_beat`, and closes when the attempt ends. Its timers run in a worker and frames are grabbed with ImageCapture where available, so it keeps its pace behind the exam window. When pop-ups are blocked, sharing falls back to the quiz page as before.

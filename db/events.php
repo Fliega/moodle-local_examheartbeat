@@ -27,6 +27,10 @@ defined('MOODLE_INTERNAL') || die();
 
 $observers = [
     [
+        'eventname' => '\core\event\course_module_deleted',
+        'callback' => '\local_examheartbeat\observer::module_deleted',
+    ],
+    [
         'eventname' => '\mod_quiz\event\attempt_started',
         'callback' => '\local_examheartbeat\observer::attempt_started',
     ],

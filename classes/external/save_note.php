@@ -21,6 +21,7 @@ use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
 use local_examheartbeat\local\access;
+use local_examheartbeat\local\alerts;
 use local_examheartbeat\local\notes;
 
 /**
@@ -60,9 +61,12 @@ class save_note extends external_api {
             throw new \moodle_exception('invalidconfig', 'local_examheartbeat');
         }
         $allowed = access::allowed_userids($cm, $context);
-        $userid = (int) ($data['userid'] ?? 0);
-        if ($userid && $allowed !== null && !in_array($userid, $allowed, true)) {
-            throw new \moodle_exception('nosuchsession', 'local_examheartbeat');
+        access::require_visible((int) ($data['userid'] ?? 0), $allowed);
+        if (!empty($data['id'])) {
+            access::require_visible(notes::learner((int) $data['id'], (int) $quiz->id), $allowed);
+        }
+        if (!empty($data['alertid'])) {
+            access::require_visible(alerts::learner((int) $data['alertid'], (int) $quiz->id), $allowed);
         }
         return ['id' => notes::save((int) $quiz->id, $data, (int) $USER->id)];
     }

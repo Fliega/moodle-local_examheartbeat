@@ -143,7 +143,7 @@ class commands {
     }
 
     /**
-     * Locks or unlocks learners' screens.
+     * Locks or unlocks learners' screens. Blocked learners are left out: only unblock() releases them.
      *
      * @param int $quizid Quiz id.
      * @param int[] $userids Learners, empty for everyone.
@@ -156,8 +156,18 @@ class commands {
     public static function set_lock(int $quizid, array $userids, bool $lock, string $message, int $by, ?int $now = null): int {
         $now = $now ?? time();
         $payload = ['message' => \core_text::substr(trim(clean_param($message, PARAM_TEXT)), 0, 500)];
-        self::create($quizid, $userids, $lock ? 'lock' : 'unlock', $payload, $by, $now, 0);
+        if ($userids) {
+            $states = self::lock_states($quizid, $userids);
+            $userids = array_values(array_filter($userids, static fn($userid) => !$states[(int) $userid]['blocked']));
+            if (!$userids) {
+                // An empty list would address everyone.
+                return 0;
+            }
+        }
         $sessions = self::live_sessions($quizid, $userids);
+        $states = self::lock_states($quizid, array_column($sessions, 'userid'));
+        $sessions = array_filter($sessions, static fn($session) => !$states[(int) $session->userid]['blocked']);
+        self::create($quizid, $userids, $lock ? 'lock' : 'unlock', $payload, $by, $now, 0);
         foreach ($sessions as $session) {
             events::log(
                 (int) $quizid,
@@ -192,8 +202,17 @@ class commands {
         $sessions = self::live_sessions($quizid, $userids);
         foreach ($sessions as $session) {
             $DB->set_field('local_examheartbeat_session', 'screenrequest', $now, ['id' => $session->id]);
-            events::log((int) $quizid, (int) $session->id, (int) $session->userid, 'screenshare_requested', logic::SEV_INFO, '', '',
-                $by, $now);
+            events::log(
+                (int) $quizid,
+                (int) $session->id,
+                (int) $session->userid,
+                'screenshare_requested',
+                logic::SEV_INFO,
+                '',
+                '',
+                $by,
+                $now
+            );
         }
         return count($sessions);
     }
@@ -230,7 +249,8 @@ class commands {
     /**
      * Whether a learner's screen is locked or the learner is blocked, and what it says.
      *
-     * The most recent lock, unlock or block that applies to the learner wins, whether it was aimed at them or at everyone.
+     * The most recent command that applies to the learner wins, whether it was aimed at them or at everyone. A block is
+     * the exception: it stays until an unblock, whatever is locked or unlocked in between.
      *
      * @param int $quizid Quiz id.
      * @param int $userid Learner id.
@@ -256,24 +276,23 @@ class commands {
         }
         $rows = $DB->get_records_select(
             'local_examheartbeat_command',
-            "quizid = :quizid AND type IN ('lock', 'unlock', 'block')",
+            "quizid = :quizid AND type IN ('lock', 'unlock', 'block', 'unblock')",
             ['quizid' => $quizid],
             'id ASC',
             'id, userid, type, payload'
         );
         foreach ($rows as $row) {
             $payload = json_decode((string) $row->payload, true);
-            $state = $row->type === 'unlock' ? $none : [
+            $state = in_array($row->type, ['unlock', 'unblock'], true) ? $none : [
                 'locked' => true,
                 'blocked' => $row->type === 'block',
                 'message' => (string) ($payload['message'] ?? ''),
             ];
-            if ((int) $row->userid === 0) {
-                foreach ($states as $userid => $unused) {
-                    $states[$userid] = $state;
+            foreach ((int) $row->userid === 0 ? array_keys($states) : [(int) $row->userid] as $userid) {
+                if (!isset($states[$userid]) || ($states[$userid]['blocked'] && in_array($row->type, ['lock', 'unlock'], true))) {
+                    continue;
                 }
-            } else if (isset($states[(int) $row->userid])) {
-                $states[(int) $row->userid] = $state;
+                $states[$userid] = $state;
             }
         }
         return $states;
@@ -337,7 +356,7 @@ class commands {
      */
     public static function unblock(int $quizid, array $userids, int $by, ?int $now = null): int {
         $now = $now ?? time();
-        self::create($quizid, $userids, 'unlock', ['message' => ''], $by, $now, 0);
+        self::create($quizid, $userids, 'unblock', ['message' => ''], $by, $now, 0);
         $sessions = self::live_sessions($quizid, $userids);
         foreach ($sessions as $session) {
             events::log($quizid, (int) $session->id, (int) $session->userid, 'unblocked', logic::SEV_INFO, '', '', $by, $now);
@@ -409,6 +428,33 @@ class commands {
     }
 
     /**
+     * Uses up a screenshot request that was delivered to a learner, so that it allows one upload only.
+     *
+     * @param \stdClass $session The learner's session.
+     * @param int $now Current time.
+     * @return bool Whether there was a request.
+     */
+    public static function take_snapshot_request(\stdClass $session, int $now): bool {
+        global $DB;
+        $receipts = $DB->get_records_sql(
+            "SELECT r.id
+               FROM {local_examheartbeat_receipt} r
+               JOIN {local_examheartbeat_command} c ON c.id = r.commandid
+              WHERE c.quizid = :quizid AND c.type = 'snapshot' AND r.userid = :userid
+                    AND r.timeack = 0 AND r.timedelivered >= :since
+           ORDER BY r.id ASC",
+            ['quizid' => $session->quizid, 'userid' => $session->userid, 'since' => $now - 5 * MINSECS],
+            0,
+            1
+        );
+        if (!$receipts) {
+            return false;
+        }
+        $DB->set_field('local_examheartbeat_receipt', 'timeack', $now, ['id' => reset($receipts)->id]);
+        return true;
+    }
+
+    /**
      * A learner confirms they read a message.
      *
      * @param int $commandid Command id.
@@ -445,19 +491,22 @@ class commands {
      * Messages sent for a quiz, with how many learners got and confirmed each.
      *
      * @param int $quizid Quiz id.
+     * @param int[]|null $allowed Learners the viewer may see, null for all. Messages to everyone are always shown.
      * @param int $limit Maximum number of messages.
      * @return array[]
      */
-    public static function list_messages(int $quizid, int $limit = 50): array {
+    public static function list_messages(int $quizid, ?array $allowed = null, int $limit = 50): array {
         global $DB;
+        // The list may hold a 0 for "nobody", which here also stands for messages to everyone.
+        [$restrict, $params] = access::restrict_sql($allowed === null ? null : array_merge([0], $allowed), 'c.userid');
         $rows = $DB->get_records_sql(
             "SELECT c.id, c.userid, c.payload, c.issuedby, c.timecreated,
                     (SELECT COUNT(1) FROM {local_examheartbeat_receipt} r WHERE r.commandid = c.id) AS delivered,
                     (SELECT COUNT(1) FROM {local_examheartbeat_receipt} r2 WHERE r2.commandid = c.id AND r2.timeack > 0) AS acked
                FROM {local_examheartbeat_command} c
-              WHERE c.quizid = :quizid AND c.type = 'message'
+              WHERE c.quizid = :quizid AND c.type = 'message' $restrict
            ORDER BY c.id DESC",
-            ['quizid' => $quizid],
+            ['quizid' => $quizid] + $params,
             0,
             $limit
         );

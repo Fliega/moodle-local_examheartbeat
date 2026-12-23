@@ -13,6 +13,7 @@
 //
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
 /**
  * The separate screen sharing window. It holds the shared screen for the whole attempt, so moving between quiz pages
  * does not end the sharing. It takes the screenshots and serves the live view.

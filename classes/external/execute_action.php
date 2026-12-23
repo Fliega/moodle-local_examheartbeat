@@ -53,6 +53,9 @@ class execute_action extends external_api {
         'resolve_user' => 'local/examheartbeat:view',
     ];
 
+    /** @var string[] Actions that reach everyone the proctor may see when no learner is named. */
+    private const BROADCAST = ['message', 'lock', 'unlock', 'snapshot', 'askscreen', 'unblock'];
+
     /**
      * Parameters.
      *
@@ -93,8 +96,12 @@ class execute_action extends external_api {
         foreach ($targets as $userid) {
             access::require_session($quizid, $userid, $allowed);
         }
-        if (!$targets && $allowed !== null) {
-            $targets = $allowed;
+        if (!$targets && $allowed !== null && in_array($p['action'], self::BROADCAST, true)) {
+            // A target of 0 means everyone, so a proctor who may see nobody cannot send anything.
+            $targets = array_values(array_filter($allowed));
+            if (!$targets) {
+                throw new \moodle_exception('nosuchsession', 'local_examheartbeat');
+            }
         }
         $affected = 0;
         switch ($p['action']) {
@@ -135,10 +142,12 @@ class execute_action extends external_api {
                 $affected = commands::unblock($quizid, $targets, $by, $now);
                 break;
             case 'ack_alert':
+                access::require_visible(alerts::learner((int) ($args['alertid'] ?? 0), $quizid), $allowed);
                 alerts::acknowledge((int) ($args['alertid'] ?? 0), $quizid, $by, (string) ($args['note'] ?? ''));
                 $affected = 1;
                 break;
             case 'resolve_alert':
+                access::require_visible(alerts::learner((int) ($args['alertid'] ?? 0), $quizid), $allowed);
                 alerts::resolve((int) ($args['alertid'] ?? 0), $quizid, $by, (string) ($args['note'] ?? ''));
                 $affected = 1;
                 break;
@@ -153,7 +162,7 @@ class execute_action extends external_api {
      *
      * @param string $action Action name.
      * @param \stdClass $quiz Quiz.
-     * @param \stdClass $cm Course module.
+     * @param \cm_info|\stdClass $cm Course module.
      * @param \context_module $context Context.
      * @param int[] $targets Learners.
      * @param array $args Arguments.

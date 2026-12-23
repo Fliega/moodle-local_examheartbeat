@@ -123,6 +123,18 @@ class alerts {
     }
 
     /**
+     * The learner an alert is about.
+     *
+     * @param int $alertid Alert id.
+     * @param int $quizid Quiz id.
+     * @return int Learner id, 0 when the alert no longer exists.
+     */
+    public static function learner(int $alertid, int $quizid): int {
+        global $DB;
+        return (int) $DB->get_field('local_examheartbeat_alert', 'userid', ['id' => $alertid, 'quizid' => $quizid]);
+    }
+
+    /**
      * A proctor takes an alert on.
      *
      * @param int $alertid Alert id.
@@ -224,14 +236,16 @@ class alerts {
      * Open alerts of a quiz per severity.
      *
      * @param int $quizid Quiz id.
+     * @param int[]|null $allowed Learners the viewer may see, null for all.
      * @return int[] Count per severity.
      */
-    public static function open_counts(int $quizid): array {
+    public static function open_counts(int $quizid, ?array $allowed = null): array {
         global $DB;
+        [$restrict, $params] = access::restrict_sql($allowed, 'userid');
         $rows = $DB->get_records_sql(
-            'SELECT severity, COUNT(1) AS total FROM {local_examheartbeat_alert}
-              WHERE quizid = :quizid AND status = :open GROUP BY severity',
-            ['quizid' => $quizid, 'open' => self::OPEN]
+            "SELECT severity, COUNT(1) AS total FROM {local_examheartbeat_alert}
+              WHERE quizid = :quizid AND status = :open $restrict GROUP BY severity",
+            ['quizid' => $quizid, 'open' => self::OPEN] + $params
         );
         $counts = [1 => 0, 2 => 0, 3 => 0];
         foreach ($rows as $row) {

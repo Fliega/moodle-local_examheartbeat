@@ -244,7 +244,11 @@ class report {
             'lostlearners' => $lostlearners,
             'lostpct' => round($lostlearners * 100 / $learners, 1),
             'highrisk' => $risky,
-            'screenshots' => $DB->count_records('local_examheartbeat_shot', ['quizid' => $quizid]),
+            'screenshots' => $DB->count_records_select(
+                'local_examheartbeat_shot',
+                'quizid = :quizid' . $restrict,
+                ['quizid' => $quizid] + $params
+            ),
         ];
     }
 

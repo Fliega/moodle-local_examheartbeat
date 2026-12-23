@@ -45,24 +45,77 @@ class access {
     }
 
     /**
-     * Learners the current user may see, when the quiz uses separate groups.
+     * Whether separate groups limit which learners a user may see.
      *
-     * @param \cm_info $cm The quiz.
+     * @param \cm_info|\stdClass $cm The quiz.
      * @param \context_module $context Its context.
-     * @return int[]|null Null when there is no restriction.
+     * @param int|null $userid The user, null for the current one.
+     * @return bool
      */
-    public static function allowed_userids(\cm_info $cm, \context_module $context): ?array {
-        global $USER;
-        if ((int) groups_get_activity_groupmode($cm) !== SEPARATEGROUPS
-                || has_capability('moodle/site:accessallgroups', $context)) {
+    public static function is_restricted($cm, \context_module $context, ?int $userid = null): bool {
+        return (int) groups_get_activity_groupmode($cm) === SEPARATEGROUPS
+            && !has_capability('moodle/site:accessallgroups', $context, $userid);
+    }
+
+    /**
+     * Learners a user may see, when the quiz uses separate groups.
+     *
+     * @param \cm_info|\stdClass $cm The quiz.
+     * @param \context_module $context Its context.
+     * @param int|null $userid The user, null for the current one.
+     * @return int[]|null Null when there is no restriction. A list with only 0 when the user may see nobody.
+     */
+    public static function allowed_userids($cm, \context_module $context, ?int $userid = null): ?array {
+        global $DB, $USER;
+        if (!self::is_restricted($cm, $context, $userid)) {
             return null;
         }
-        $groups = groups_get_all_groups($cm->course, $USER->id, $cm->groupingid, 'g.id');
-        if (!$groups) {
-            return [0];
+        // The group functions of Moodle apply the visibility of groups for the current user, who may be somebody else here.
+        $params = ['courseid' => $cm->course, 'userid' => $userid ?? $USER->id];
+        $grouping = '';
+        if ($cm->groupingid) {
+            $grouping = 'JOIN {groupings_groups} gg ON gg.groupid = g.id AND gg.groupingid = :groupingid';
+            $params['groupingid'] = $cm->groupingid;
         }
-        $members = groups_get_groups_members(array_keys($groups), 'u.id');
-        return $members ? array_map('intval', array_keys($members)) : [0];
+        $visible = '';
+        if (!has_capability('moodle/course:viewhiddengroups', \context_course::instance($cm->course), $userid)) {
+            $visible = 'AND g.visibility <= :visibility';
+            $params['visibility'] = GROUPS_VISIBILITY_MEMBERS;
+        }
+        $members = $DB->get_fieldset_sql(
+            "SELECT DISTINCT gm.userid
+               FROM {groups} g
+               JOIN {groups_members} mine ON mine.groupid = g.id AND mine.userid = :userid
+               JOIN {groups_members} gm ON gm.groupid = g.id
+               $grouping
+              WHERE g.courseid = :courseid $visible",
+            $params
+        );
+        return $members ? array_map('intval', $members) : [0];
+    }
+
+    /**
+     * Checks that a record about a learner may be seen or changed.
+     *
+     * @param int $userid The learner the record is about, 0 for the whole exam.
+     * @param int[]|null $allowed Result of allowed_userids().
+     */
+    public static function require_visible(int $userid, ?array $allowed): void {
+        if ($userid && $allowed !== null && !in_array($userid, $allowed, true)) {
+            throw new \moodle_exception('nosuchsession', 'local_examheartbeat');
+        }
+    }
+
+    /**
+     * Checks that the current user may open the list of learners, which shows grades, risk and screenshot counts.
+     *
+     * @param \context_module $context The quiz context.
+     */
+    public static function require_learner_list(\context_module $context): void {
+        require_capability('local/examheartbeat:view', $context);
+        if (!has_capability('local/examheartbeat:viewscreens', $context)) {
+            require_capability('local/examheartbeat:report', $context);
+        }
     }
 
     /**

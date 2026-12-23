@@ -1,0 +1,3 @@
+# The helper scripts in dev/ are not part of the plugin.
+filter:
+    notPaths: [dev]

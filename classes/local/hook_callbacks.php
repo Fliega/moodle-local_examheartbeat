@@ -115,8 +115,10 @@ class hook_callbacks {
                 ['class' => 'ehb-qlink-sub']
             );
         }
-        if ($any && (has_capability('local/examheartbeat:report', $PAGE->context)
-                || has_capability('local/examheartbeat:viewscreens', $PAGE->context))) {
+        if (
+            $any && (has_capability('local/examheartbeat:report', $PAGE->context)
+                || has_capability('local/examheartbeat:viewscreens', $PAGE->context))
+        ) {
             $links .= \html_writer::link(
                 new \moodle_url('/local/examheartbeat/learners.php', ['cmid' => $PAGE->cm->id]),
                 get_string('lr_listlink', 'local_examheartbeat'),
@@ -133,8 +135,10 @@ class hook_callbacks {
      */
     private static function learner_notice(\core\hook\output\before_footer_html_generation $hook): void {
         global $PAGE;
-        if (!$PAGE->cm || $PAGE->cm->modname !== 'quiz' || has_capability('local/examheartbeat:view', $PAGE->context)
-                || !has_capability('mod/quiz:attempt', $PAGE->context)) {
+        if (
+            !$PAGE->cm || $PAGE->cm->modname !== 'quiz' || has_capability('local/examheartbeat:view', $PAGE->context)
+                || !has_capability('mod/quiz:attempt', $PAGE->context)
+        ) {
             return;
         }
         $cfg = config_manager::get((int) $PAGE->cm->instance);

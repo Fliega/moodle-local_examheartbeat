@@ -13,6 +13,7 @@
 //
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
 namespace local_examheartbeat\external;
 
 use core_external\external_api;
@@ -74,8 +75,17 @@ class rtc_viewer extends external_api {
         }
         // Watching keeps the learner's browser sending, for the video and for the picture fallback.
         if ($now - (int) $session->livewatch > 60) {
-            events::log((int) $quiz->id, (int) $session->id, (int) $session->userid, 'live_view_started', logic::SEV_INFO, '', '',
-                (int) $USER->id, $now);
+            events::log(
+                (int) $quiz->id,
+                (int) $session->id,
+                (int) $session->userid,
+                'live_view_started',
+                logic::SEV_INFO,
+                '',
+                '',
+                (int) $USER->id,
+                $now
+            );
         }
         $DB->set_field('local_examheartbeat_session', 'livewatch', $now, ['id' => $session->id]);
         $ice = json_encode(live::ice_servers());

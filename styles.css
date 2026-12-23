@@ -1,3 +1,5 @@
+/* The validator does not know min(), max() and clamp(). */
+/* stylelint-disable csstree/validator */
 /**
  * Styles for the Exam Heartbeat plugin.
  *

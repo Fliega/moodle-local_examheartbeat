@@ -44,7 +44,7 @@ class overrides {
      * Gives a learner more time by overriding the quiz limits for them.
      *
      * @param \stdClass $quiz Quiz record.
-     * @param \stdClass $cm Course module.
+     * @param \cm_info|\stdClass $cm Course module.
      * @param \stdClass $session The learner's session.
      * @param int $seconds Extra seconds, at most one day.
      * @param int $by The proctor.
@@ -52,7 +52,7 @@ class overrides {
      */
     public static function extend_time(
         \stdClass $quiz,
-        \stdClass $cm,
+        $cm,
         \stdClass $session,
         int $seconds,
         int $by,
@@ -93,14 +93,17 @@ class overrides {
      * Writes a user override, through the quiz override manager when this Moodle has one.
      *
      * @param \stdClass $quiz Quiz record.
-     * @param \stdClass $cm Course module.
+     * @param \cm_info|\stdClass $cm Course module.
      * @param int $existingid Id of the override to update, 0 to create.
      * @param array $data Override values including userid.
      */
-    private static function save_override(\stdClass $quiz, \stdClass $cm, int $existingid, array $data): void {
+    private static function save_override(\stdClass $quiz, $cm, int $existingid, array $data): void {
         global $DB;
         $context = \context_module::instance($cm->id);
         if (class_exists('\mod_quiz\local\override_manager')) {
+            // The manager compares the quiz with its context.
+            $quiz = clone $quiz;
+            $quiz->cmid = (int) $cm->id;
             $manager = new \mod_quiz\local\override_manager($quiz, $context);
             if ($existingid) {
                 $data['id'] = $existingid;

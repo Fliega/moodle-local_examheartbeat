@@ -38,6 +38,7 @@ $capabilities = [
         'clonepermissionsfrom' => 'mod/quiz:viewreports',
     ],
     'local/examheartbeat:message' => [
+        'riskbitmask' => RISK_SPAM,
         'captype' => 'write',
         'contextlevel' => CONTEXT_MODULE,
         'archetypes' => [
@@ -47,7 +48,7 @@ $capabilities = [
         ],
     ],
     'local/examheartbeat:override' => [
-        'riskbitmask' => RISK_PERSONAL | RISK_XSS,
+        'riskbitmask' => RISK_PERSONAL,
         'captype' => 'write',
         'contextlevel' => CONTEXT_MODULE,
         'archetypes' => [
@@ -65,6 +66,7 @@ $capabilities = [
         ],
     ],
     'local/examheartbeat:configure' => [
+        'riskbitmask' => RISK_PERSONAL,
         'captype' => 'write',
         'contextlevel' => CONTEXT_MODULE,
         'archetypes' => [
@@ -73,6 +75,7 @@ $capabilities = [
         ],
     ],
     'local/examheartbeat:annotate' => [
+        'riskbitmask' => RISK_PERSONAL,
         'captype' => 'write',
         'contextlevel' => CONTEXT_MODULE,
         'archetypes' => [

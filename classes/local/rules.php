@@ -480,13 +480,20 @@ class rules {
         }
         $context = \context_module::instance($cm->id);
         $names = access::names(array_column($alerts, 'userid'));
-        $lines = [];
-        foreach ($alerts as $alert) {
-            $lines[] = ($names[(int) $alert->userid] ?? '?') . ': ' . get_string('alert_' . $alert->type, 'local_examheartbeat');
-        }
         $url = new \moodle_url('/local/examheartbeat/monitor.php', ['cmid' => $cm->id]);
         $recipients = get_users_by_capability($context, 'local/examheartbeat:view', 'u.*', '', 0, 20);
         foreach ($recipients as $user) {
+            $allowed = access::allowed_userids($cm, $context, (int) $user->id);
+            $lines = [];
+            foreach ($alerts as $alert) {
+                if ($allowed === null || in_array((int) $alert->userid, $allowed, true)) {
+                    $lines[] = ($names[(int) $alert->userid] ?? '?') . ': ' .
+                        get_string('alert_' . $alert->type, 'local_examheartbeat');
+                }
+            }
+            if (!$lines) {
+                continue;
+            }
             $message = new \core\message\message();
             $message->component = 'local_examheartbeat';
             $message->name = 'criticalalert';

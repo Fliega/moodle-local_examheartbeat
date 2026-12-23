@@ -50,11 +50,7 @@ if (!$link) {
 }
 
 $quiz = $DB->get_record('quiz', ['id' => $link->quizid], '*', MUST_EXIST);
-$cm = get_coursemodule_from_instance('quiz', $quiz->id, 0, false, MUST_EXIST);
-$data = \local_examheartbeat\local\report::build($quiz, $cm, null, $now);
-if ($link->anonymise) {
-    $data = \local_examheartbeat\local\report::anonymise($data);
-}
+$data = \local_examheartbeat\local\share::report($link, $quiz, $now);
 $blocks = \local_examheartbeat\local\report_format::blocks($data);
 echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta ' .
     'name="viewport" content="width=device-width,initial-scale=1">' .
