@@ -89,7 +89,13 @@ final class quiz_data_test extends \advanced_testcase {
         $exam = $this->create_full_exam();
         $this->assertNotEquals($before, $this->counts());
 
-        course_delete_module($exam->cm->id);
+        $actions = \core_courseformat\formatactions::cm((int) $exam->cm->course);
+        if (method_exists($actions, 'delete')) {
+            $actions->delete((int) $exam->cm->id);
+        } else {
+            // Moodle before 5.2.
+            course_delete_module($exam->cm->id);
+        }
         $this->assertSame($before, $this->counts());
     }
 

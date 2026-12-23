@@ -11,7 +11,7 @@
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952b3?logo=bootstrap&logoColor=white)
 ![License](https://img.shields.io/badge/license-GPL%20v3%2B-blue)
 ![Maturity](https://img.shields.io/badge/maturity-beta-orange)
-![Version](https://img.shields.io/badge/version-1.4.1-informational)
+![Version](https://img.shields.io/badge/version-1.4.2-informational)
 ![AMD](https://img.shields.io/badge/AMD-prebuilt-success)
 ![Author](https://img.shields.io/badge/by-Fliega-ff5a5f)
 
