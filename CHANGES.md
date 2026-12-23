@@ -1,5 +1,9 @@
 # Changes
 
+## 1.4.2
+
+- **Accessibility**: the help button of learners, the active tab and the exam button have enough contrast, in every accent colour.
+
 ## 1.4.1
 
 Security fixes. Please update.

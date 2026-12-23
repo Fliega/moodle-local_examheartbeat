@@ -21,6 +21,7 @@
     --ehb-text: #1d2433;
     --ehb-dim: #5b667a;
     --ehb-accent: #e5484d;
+    --ehb-accent-fill: #c62a2f;
     --ehb-ok: #1a9e6d;
     --ehb-warn: #c77700;
     --ehb-crit: #d92d2f;
@@ -92,22 +93,27 @@
 /* Accent colours, chosen from the appearance window. */
 .ehb[data-accent="blue"] {
     --ehb-accent: #3b82f6;
+    --ehb-accent-fill: #2563eb;
 }
 
 .ehb[data-accent="teal"] {
     --ehb-accent: #14b8a6;
+    --ehb-accent-fill: #0f766e;
 }
 
 .ehb[data-accent="violet"] {
     --ehb-accent: #8b5cf6;
+    --ehb-accent-fill: #7c3aed;
 }
 
 .ehb[data-accent="amber"] {
     --ehb-accent: #f59e0b;
+    --ehb-accent-fill: #b45309;
 }
 
 .ehb[data-accent="graphite"] {
     --ehb-accent: #64748b;
+    --ehb-accent-fill: #475569;
 }
 
 /* The appearance window. */
@@ -471,7 +477,7 @@
 }
 
 .ehb-tab.is-active {
-    background: var(--ehb-accent);
+    background: var(--ehb-accent-fill);
     color: #fff;
 }
 
@@ -1857,7 +1863,7 @@ a.ehb-ops-card:hover {
     border: 0;
     border-radius: 999px;
     padding: 0.25rem 0.8rem;
-    background: var(--ehb-accent);
+    background: var(--ehb-accent-fill);
     color: #fff;
     font-weight: 700;
     cursor: pointer;
@@ -2149,7 +2155,7 @@ a.ehb-ops-card:hover {
     align-items: center;
     gap: 0.5rem;
     padding: 0.55rem 1.1rem;
-    background: var(--ehb-accent);
+    background: var(--ehb-accent-fill);
     color: #fff;
 }
 
