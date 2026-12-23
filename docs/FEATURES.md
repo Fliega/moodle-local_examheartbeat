@@ -1,6 +1,6 @@
 # Feature guide
 
-A complete tour of Exam Heartbeat. For the short version see the [README](../README.md).
+Reference of all functions of Exam Heartbeat. The [README](../README.md) contains a summary, the [user guide](user-guide.md) shows the pages.
 
 ## 1. The dashboard
 
@@ -50,9 +50,9 @@ Extend time for one learner, create or change a quiz override, grant or remove a
 
 ## 7. Screen sharing and camera
 
-Three separate settings:
-
 Sharing runs in a small separate window that stays open for the whole attempt, because a browser ends screen sharing whenever a page closes and Moodle loads a new page for every quiz page. The learner shares once; quiz pages see the window sharing and do not ask again; **Stop sharing** in the badge or the window ends it; the window closes when the attempt ends. Screenshots in that window keep their pace even when it sits behind the exam.
+
+Three separate settings control the function:
 
 - **Ask learners to share their screen**: off, optional, required, enforced. The learner is asked, every time. With off, a proctor can still ask one learner or a selection from the dashboard. Learners can start sharing themselves with **Share my screen** in their badge.
 - **Screenshots (screen capture)**: while a screen is shared, a screenshot is saved every 10 seconds by default (5 at the shortest), scaled to 1280px and compressed, into Moodle's file store and the learner's record. Proctors browse them as a timeline in the drawer, on the screenshot page and in the learner report, and can download them as a ZIP.
@@ -74,9 +74,9 @@ Site settings for defaults, lab networks, retention and which roles proctors can
 
 ## 11. Finding it
 
-See the table in the [README](../README.md#where-proctors-find-it). The companion `quiz_examheartbeat` plugin adds the Results menu entry. The end of exam message is sent by the same per minute task that evaluates rules, once per quiz, when every attempt is finished and the quiz has closed (or, for quizzes without a closing time, nobody has been heard from for 15 minutes).
+See the table in the [user guide](user-guide.md#where-to-find-it). The companion `quiz_examheartbeat` plugin adds the Results menu entry. The end of exam message is sent by the same per minute task that evaluates rules, once per quiz, when every attempt is finished and the quiz has closed (or, for quizzes without a closing time, nobody has been heard from for 15 minutes).
 
-**Without the companion plugin:** everything above still works except the Results menu entry. Use the quiz page button, the quiz settings menu, the course menu or the direct links listed in the README under *Two plugins, one product*.
+**Without the companion plugin:** everything above still works except the Results menu entry. Use the quiz page button, the quiz settings menu, the course menu or the direct links listed in the [administration guide](admin-guide.md#companion-plugin).
 
 ## Who sets what
 
