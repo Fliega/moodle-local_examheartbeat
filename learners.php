@@ -34,7 +34,7 @@ $cmid = required_param('cmid', PARAM_INT);
 [$course, $cm] = get_course_and_cm_from_cmid($cmid, 'quiz');
 require_login($course, false, $cm);
 $context = context_module::instance($cm->id);
-require_capability('local/examheartbeat:view', $context);
+access::require_learner_list($context);
 $quiz = $DB->get_record('quiz', ['id' => $cm->instance], '*', MUST_EXIST);
 $canreport = has_capability('local/examheartbeat:report', $context);
 $canscreens = has_capability('local/examheartbeat:viewscreens', $context);

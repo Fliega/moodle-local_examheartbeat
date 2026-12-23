@@ -232,21 +232,25 @@ class logic {
             return '';
         }
         $browser = 'Browser';
-        foreach ([
+        foreach (
+            [
             'Edg' => 'Edge',
             'OPR' => 'Opera',
             'Firefox' => 'Firefox',
             'Chrome' => 'Chrome',
             'Safari' => 'Safari',
-        ] as $needle => $name) {
+            ] as $needle => $name
+        ) {
             if (stripos($ua, $needle) !== false) {
                 $browser = $name;
                 break;
             }
         }
         $system = '';
-        foreach (['Android' => 'Android', 'iPhone' => 'iOS', 'iPad' => 'iPadOS', 'Windows' => 'Windows',
-                'Mac OS' => 'macOS', 'CrOS' => 'ChromeOS', 'Linux' => 'Linux'] as $needle => $name) {
+        foreach (
+            ['Android' => 'Android', 'iPhone' => 'iOS', 'iPad' => 'iPadOS', 'Windows' => 'Windows',
+                'Mac OS' => 'macOS', 'CrOS' => 'ChromeOS', 'Linux' => 'Linux'] as $needle => $name
+        ) {
             if (stripos($ua, $needle) !== false) {
                 $system = $name;
                 break;
@@ -266,8 +270,10 @@ class logic {
             return ['', ''];
         }
         $platform = '';
-        foreach (['Android' => 'Android', 'iPhone' => 'iOS', 'iPad' => 'iPadOS', 'Windows' => 'Windows',
-                'Mac OS' => 'macOS', 'CrOS' => 'ChromeOS', 'Linux' => 'Linux'] as $needle => $name) {
+        foreach (
+            ['Android' => 'Android', 'iPhone' => 'iOS', 'iPad' => 'iPadOS', 'Windows' => 'Windows',
+                'Mac OS' => 'macOS', 'CrOS' => 'ChromeOS', 'Linux' => 'Linux'] as $needle => $name
+        ) {
             if (stripos($ua, $needle) !== false) {
                 $platform = $name;
                 break;

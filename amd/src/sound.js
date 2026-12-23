@@ -76,8 +76,8 @@ export const chime = (level) => {
  */
 export const notify = (title, body) => {
     try {
-        if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
-            new Notification(title, {body, tag: 'ehb-alert'});
+        if ('Notification' in window && window.Notification.permission === 'granted' && document.hidden) {
+            new window.Notification(title, {body, tag: 'ehb-alert'});
         }
     } catch (e) {
         // Desktop notifications are optional.
@@ -93,5 +93,5 @@ export const askPermission = async() => {
     if (!('Notification' in window)) {
         return 'denied';
     }
-    return Notification.permission === 'default' ? Notification.requestPermission() : Notification.permission;
+    return window.Notification.permission === 'default' ? window.Notification.requestPermission() : window.Notification.permission;
 };

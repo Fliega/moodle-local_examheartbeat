@@ -62,6 +62,8 @@ class share_report extends external_api {
         $args = json_decode($p['params'], true);
         $args = is_array($args) ? $args : [];
         $quizid = (int) $quiz->id;
+        // Someone limited to their own groups manages only their own links.
+        $owner = access::is_restricted($cm, $context) ? (int) $USER->id : 0;
         switch ($p['action']) {
             case 'email':
                 $addresses = preg_split('/[\s,;]+/', (string) ($args['to'] ?? ''), -1, PREG_SPLIT_NO_EMPTY);
@@ -72,16 +74,16 @@ class share_report extends external_api {
                 $result = share::email($quiz, $data, $addresses, (string) ($args['message'] ?? ''), $USER);
                 break;
             case 'create_link':
-                $row = share::create_link($quizid, (int) $USER->id, !isset($args['anonymise'])
+                [, $token] = share::create_link($quizid, (int) $USER->id, !isset($args['anonymise'])
                         || !empty($args['anonymise']), (int) ($args['days'] ?? 14));
-                $result = ['url' => share::url($row->token)];
+                $result = ['url' => share::url($token)];
                 break;
             case 'revoke':
-                share::revoke((int) ($args['id'] ?? 0), $quizid);
+                share::revoke((int) ($args['id'] ?? 0), $quizid, (int) $USER->id, $owner);
                 $result = ['ok' => true];
                 break;
             case 'list':
-                $result = share::list_links($quizid);
+                $result = share::list_links($quizid, $owner);
                 break;
             default:
                 throw new \moodle_exception('unknownaction', 'local_examheartbeat', '', $p['action']);

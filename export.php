@@ -23,6 +23,9 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use local_examheartbeat\local\access;
+use local_examheartbeat\local\logic;
+
 require_once(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/csvlib.class.php');
 
@@ -36,15 +39,7 @@ require_login($course, false, $cm);
 $context = context_module::instance($cm->id);
 $quiz = $DB->get_record('quiz', ['id' => $cm->instance], '*', MUST_EXIST);
 
-use local_examheartbeat\local\access;
-use local_examheartbeat\local\logic;
-
-/**
- * Stops spreadsheets from running a cell as a formula.
- *
- * @param mixed $value Cell value.
- * @return mixed
- */
+// Stops spreadsheets from running a cell as a formula.
 $safe = static function ($value) {
     if (is_string($value) && $value !== '' && strpos("=+-@\t\r", $value[0]) !== false) {
         return "'" . $value;

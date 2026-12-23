@@ -21,6 +21,8 @@
  * @author     Fliega (https://github.com/Fliega)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
+/* eslint-disable camelcase, complexity, no-nested-ternary, promise/always-return */
 import * as Api from 'local_examheartbeat/api';
 import {esc, fmtDur, ago, clock, stamp, localInput, hue, dom, modal, copyText} from 'local_examheartbeat/util';
 import {ring} from 'local_examheartbeat/charts';
@@ -518,21 +520,19 @@ const openLinks = (ctx, anonymise) => {
                 data-f="anon" ${anonymise ? 'checked' : ''}> ${esc(t('js_anonymise'))}</label>
             <span class="ehb-grow"></span><button type="button" class="btn btn-sm btn-primary"
                 data-act="create">${esc(t('js_createlink'))}</button></div>
+        <div data-region="new"></div>
         <div data-region="list" class="ehb-links"></div></div>`);
     const load = () => Api.shareReport(ctx.cfg.cmid, 'list').then((list) => {
         body.querySelector('[data-region="list"]').innerHTML = list.length ? list.map((l) => `<div
             class="ehb-link ${l.active ? '' : 'is-off'}">
-            <input class="form-control form-control-sm" readonly value="${esc(l.url)}" aria-label="${esc(t('js_links'))}">
-            <span class="ehb-dim">${esc(stamp(l.created))} · ${esc(l.by)} · ${esc(t(
+            <span class="ehb-dim ehb-grow">${esc(stamp(l.created))} · ${esc(l.by)} · ${esc(t(
                 'js_views',
                 l.views
             ))}${l.anonymise ? ' · ' + esc(t('js_anonymous')) : ''}${l.expires ? ' · ' + esc(t(
                 'js_expires',
                 stamp(l.expires)
             )) : ''}</span>
-            ${l.active ? `<button type="button" class="btn btn-sm btn-outline-secondary" data-act="copy"
-                data-url="${esc(l.url)}">${esc(t('js_copy'))}</button>
-            <button type="button" class="btn btn-sm btn-outline-danger" data-act="revoke"
+            ${l.active ? `<button type="button" class="btn btn-sm btn-outline-danger" data-act="revoke"
                 data-id="${l.id}">${esc(t('js_revoke'))}</button>` :
         `<span class="ehb-pill">${esc(t('js_inactive'))}</span>`}</div>`).join('') : `<p
             class="ehb-empty-sm">${esc(t('js_nolinks'))}</p>`;
@@ -544,12 +544,18 @@ const openLinks = (ctx, anonymise) => {
         }
         try {
             if (button.dataset.act === 'create') {
-                await Api.shareReport(ctx.cfg.cmid, 'create_link', {
+                const link = await Api.shareReport(ctx.cfg.cmid, 'create_link', {
                     anonymise: body.querySelector('[data-f="anon"]').checked, days: parseInt(
                         body.querySelector('[data-f="days"]').value,
                         10
                     ),
                 });
+                // Only a hash is stored, so this is the one time the address can be shown.
+                body.querySelector('[data-region="new"]').innerHTML = `<p class="mb-1">${esc(t('js_links_once'))}</p>
+                    <div class="ehb-link"><input class="form-control form-control-sm" readonly value="${esc(link.url)}"
+                        aria-label="${esc(t('js_links'))}">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-act="copy"
+                        data-url="${esc(link.url)}">${esc(t('js_copy'))}</button></div>`;
             } else if (button.dataset.act === 'revoke') {
                 await Api.shareReport(ctx.cfg.cmid, 'revoke', {id: parseInt(button.dataset.id, 10)});
             } else if (button.dataset.act === 'copy') {

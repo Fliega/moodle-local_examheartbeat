@@ -21,6 +21,8 @@
  * @author     Fliega (https://github.com/Fliega)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
+/* eslint-disable complexity, no-nested-ternary, promise/always-return */
 import * as Api from 'local_examheartbeat/api';
 import {esc, makeT, dom, clamp} from 'local_examheartbeat/util';
 
@@ -29,7 +31,7 @@ const LOCK_Z = 2147483000;
 /**
  * Starts the heartbeat on a quiz attempt page.
  *
- * @param {Object} cfg attemptid, interval, screenmode, shotinterval, cameramode and strings.
+ * @param {Object} options attemptid, interval, screenmode, shotinterval, cameramode and strings.
  */
 export const init = (options) => {
     if (window.__ehbBeacon) {
@@ -559,6 +561,8 @@ export const init = (options) => {
 
     /**
      * Asks the learner to share their screen, or says that this browser cannot.
+     *
+     * @param {boolean} requested Whether a teacher asked for it.
      */
     function askScreen(requested = false) {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
@@ -788,6 +792,9 @@ export const init = (options) => {
         }
     };
 
+    /**
+     * Sends one heartbeat with the waiting events, and plans the next one.
+     */
     async function beat() {
         if (role === 'capture') {
             capBeat();

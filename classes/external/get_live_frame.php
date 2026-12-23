@@ -70,8 +70,17 @@ class get_live_frame extends external_api {
         }
         // A new watch, after a pause of a minute or more, goes into the learner's timeline.
         if ($now - (int) $session->livewatch > 60) {
-            events::log((int) $quiz->id, (int) $session->id, (int) $session->userid, 'live_view_started', logic::SEV_INFO, '', '',
-                (int) $USER->id, $now);
+            events::log(
+                (int) $quiz->id,
+                (int) $session->id,
+                (int) $session->userid,
+                'live_view_started',
+                logic::SEV_INFO,
+                '',
+                '',
+                (int) $USER->id,
+                $now
+            );
         }
         $DB->set_field('local_examheartbeat_session', 'livewatch', $now, ['id' => $session->id]);
         if ((int) $session->screenstate !== 2) {

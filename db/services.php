@@ -88,7 +88,7 @@ $functions = [
     'local_examheartbeat_poll' => [
         'classname' => \local_examheartbeat\external\poll::class,
         'description' => 'Live snapshot of a quiz for the proctor dashboard.',
-        'type' => 'read',
+        'type' => 'write',
         'ajax' => true,
         'readonlysession' => true,
         'capabilities' => 'local/examheartbeat:view',
@@ -120,7 +120,7 @@ $functions = [
         'type' => 'read',
         'ajax' => true,
         'readonlysession' => true,
-        'capabilities' => 'local/examheartbeat:view',
+        'capabilities' => 'local/examheartbeat:message',
     ],
     'local_examheartbeat_save_note' => [
         'classname' => \local_examheartbeat\external\save_note::class,

@@ -48,8 +48,8 @@ The reasons are listed under the verdict so nobody has to guess.
 
 ## Sharing
 
-- **Email**: up to 10 recipients, with an optional personal note. The report is in the body.
-- **Link**: a 48 character random token, a public read only page, optional expiry, view counter, switch off at any time, and learner names replaced by pseudonyms by default. Pseudonyms are stable for a learner within the site but cannot be reversed without the site salt.
+- **Email**: up to 10 recipients, 20 emails an hour per person, with an optional personal note. The report is in the body.
+- **Link**: a 48 character random token, a public read only page, an end after 90 days at most, view counter, switch off at any time, and learner names replaced by pseudonyms by default. Pseudonyms are stable for a learner within the site but cannot be reversed without the site salt. The address is shown once, when the link is created, because only a hash of it is stored. A link stops working when its creator may no longer share the report, and it shows only the learners the creator may see.
 - Everything shared is logged as an event.
 
 ## Learner report and screenshots (1.1.0)

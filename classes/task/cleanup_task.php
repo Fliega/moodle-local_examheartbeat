@@ -16,6 +16,7 @@
 
 namespace local_examheartbeat\task;
 
+use local_examheartbeat\local\quiz_data;
 use local_examheartbeat\local\screenshots;
 
 /**
@@ -57,7 +58,10 @@ class cleanup_task extends \core\task\scheduled_task {
                 'timemodified < :c AND status = :f',
                 ['c' => $cutoff, 'f' => 'finished']
             );
+            $DB->delete_records_select('local_examheartbeat_command', 'timecreated < :c', ['c' => $cutoff]);
+            $DB->delete_records_select('local_examheartbeat_share', 'expires < :c', ['c' => $cutoff]);
         }
         $DB->delete_records_select('local_examheartbeat_stat', 'timeminute < :c', ['c' => $now - 2 * DAYSECS]);
+        quiz_data::purge_orphans();
     }
 }

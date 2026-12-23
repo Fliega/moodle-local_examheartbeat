@@ -19,6 +19,7 @@ namespace local_examheartbeat;
 use local_examheartbeat\local\config_manager;
 use local_examheartbeat\local\events;
 use local_examheartbeat\local\logic;
+use local_examheartbeat\local\quiz_data;
 use local_examheartbeat\local\rules;
 use local_examheartbeat\local\sessions;
 
@@ -31,6 +32,17 @@ use local_examheartbeat\local\sessions;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class observer {
+    /**
+     * A quiz was deleted: nothing recorded about it is kept.
+     *
+     * @param \core\event\course_module_deleted $event The event.
+     */
+    public static function module_deleted(\core\event\course_module_deleted $event): void {
+        if ($event->other['modulename'] === 'quiz') {
+            quiz_data::purge((int) $event->other['instanceid']);
+        }
+    }
+
     /**
      * An attempt began.
      *

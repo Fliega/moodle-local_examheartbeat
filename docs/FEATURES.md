@@ -40,7 +40,7 @@ Subject, text, level, style (toast, side drawer or pop up) and optional confirma
 - **Lock** pauses a learner behind a full screen notice. Use it for "wait here".
 - **Block** is a stronger stop with its own wording and creates an incident automatically.
 - **Block and end** also submits the attempt on the server.
-- **Unlock** and **Allow to continue** reverse them.
+- **Unlock** ends a lock, **Allow to continue** ends a block. Unlocking a selection or everyone never releases a blocked learner.
 
 The learner always sees why. Answers stay saved.
 

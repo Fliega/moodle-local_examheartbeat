@@ -23,8 +23,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Upgrades the plugin.
  *
@@ -154,12 +152,47 @@ function xmldb_local_examheartbeat_upgrade(int $oldversion): bool {
         foreach ($rows as $row) {
             $cfg = json_decode((string) $row->config, true);
             if (is_array($cfg)) {
-                $DB->set_field('local_examheartbeat_config', 'config', json_encode(array_intersect_key($cfg, array_flip($teacher))),
-                    ['id' => $row->id]);
+                $DB->set_field(
+                    'local_examheartbeat_config',
+                    'config',
+                    json_encode(array_intersect_key($cfg, array_flip($teacher))),
+                    ['id' => $row->id]
+                );
             }
         }
         $rows->close();
         upgrade_plugin_savepoint(true, 2026121016, 'local', 'examheartbeat');
+    }
+
+    if ($oldversion < 2026122300) {
+        // Share links: only a hash of the token is stored, and every link has an end. Links already sent keep working.
+        $links = $DB->get_recordset('local_examheartbeat_share', null, '', 'id, token, expires');
+        $latest = time() + 90 * DAYSECS;
+        foreach ($links as $link) {
+            if (preg_match('/^[a-f0-9]{48}$/', $link->token)) {
+                $link->token = hash('sha256', $link->token);
+            }
+            if (!$link->expires || $link->expires > $latest) {
+                $link->expires = $latest;
+            }
+            $DB->update_record('local_examheartbeat_share', $link);
+        }
+        $links->close();
+
+        // Releasing a block has its own command now. Until here an unlock did it, so all of them count as one.
+        $DB->set_field('local_examheartbeat_command', 'type', 'unblock', ['type' => 'unlock']);
+
+        // What was left behind by quizzes deleted earlier.
+        foreach (['config', 'session', 'event', 'alert', 'command', 'shot', 'stat', 'note', 'share'] as $name) {
+            $DB->delete_records_select('local_examheartbeat_' . $name, 'quizid NOT IN (SELECT id FROM {quiz})');
+        }
+        foreach (['receipt' => 'command', 'notelog' => 'note', 'rtc' => 'session'] as $name => $parent) {
+            $DB->delete_records_select(
+                'local_examheartbeat_' . $name,
+                "{$parent}id NOT IN (SELECT id FROM {local_examheartbeat_$parent})"
+            );
+        }
+        upgrade_plugin_savepoint(true, 2026122300, 'local', 'examheartbeat');
     }
 
     return true;

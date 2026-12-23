@@ -39,6 +39,28 @@ class sessions {
     ];
 
     /**
+     * @var int Most timeline events stored per attempt. Beyond it, what the browser reports still counts for the counters and
+     * alerts, but is no longer written to the timeline.
+     */
+    public const MAXEVENTS = 20000;
+
+    /**
+     * Leaves out reported events once the timeline of an attempt is full.
+     *
+     * @param int $sessionid Session id.
+     * @param array[] $pending Events to store, each with a type.
+     * @return array[]
+     */
+    private static function storable(int $sessionid, array $pending): array {
+        global $DB;
+        if (!$pending || $DB->count_records('local_examheartbeat_event', ['sessionid' => $sessionid]) < self::MAXEVENTS) {
+            return $pending;
+        }
+        $reported = array_merge(['page'], logic::CLIENT_EVENTS);
+        return array_filter($pending, static fn($item) => !in_array($item['type'], $reported, true));
+    }
+
+    /**
      * The session of an attempt.
      *
      * @param int $attemptid Attempt id.
@@ -144,9 +166,18 @@ class sessions {
         if ($screenstate !== (int) $s->screenstate) {
             $DB->set_field('local_examheartbeat_session', 'screenstate', $screenstate, ['id' => $s->id]);
         }
-        foreach ($pending as $item) {
-            events::log((int) $s->quizid, (int) $s->id, (int) $s->userid, $item['type'], logic::event_severity($item['type']),
-                $item['detail'], getremoteaddr(''), 0, $item['time']);
+        foreach (self::storable((int) $s->id, $pending) as $item) {
+            events::log(
+                (int) $s->quizid,
+                (int) $s->id,
+                (int) $s->userid,
+                $item['type'],
+                logic::event_severity($item['type']),
+                $item['detail'],
+                getremoteaddr(''),
+                0,
+                $item['time']
+            );
         }
         $fresh = $DB->get_record('local_examheartbeat_session', ['id' => $s->id], '*', MUST_EXIST);
         if ($pending) {
@@ -260,8 +291,10 @@ class sessions {
         if ($oldlabel !== '' && $newlabel !== '' && $oldlabel !== $newlabel) {
             $pending[] = ['type' => 'uachanged', 'detail' => $oldlabel . ' > ' . $newlabel];
         }
-        if ($clientid !== '' && $s->clientid !== '' && $clientid !== $s->clientid && $gap < $cfg['interval'] * 2 + 5
-                && !events::recent((int) $s->id, 'concurrent', $now - 60)) {
+        if (
+            $clientid !== '' && $s->clientid !== '' && $clientid !== $s->clientid && $gap < $cfg['interval'] * 2 + 5
+                && !events::recent((int) $s->id, 'concurrent', $now - 60)
+        ) {
             $pending[] = ['type' => 'concurrent', 'detail' => $ip];
         }
 
@@ -288,7 +321,7 @@ class sessions {
         }
 
         $DB->update_record('local_examheartbeat_session', $upd);
-        foreach ($pending as $item) {
+        foreach (self::storable((int) $s->id, $pending) as $item) {
             events::log(
                 (int) $s->quizid,
                 (int) $s->id,

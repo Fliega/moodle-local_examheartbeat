@@ -72,10 +72,12 @@ class live {
      */
     public static function store(\stdClass $session, string $base64, int $now): void {
         $binary = base64_decode(preg_replace('#^data:image/jpeg;base64,#', '', $base64), true);
-        if ($binary === false
+        if (
+            $binary === false
                 || strlen($binary) < 100
                 || strlen($binary) > self::MAXBYTES
-                || substr($binary, 0, 3) !== "\xFF\xD8\xFF") {
+                || substr($binary, 0, 3) !== "\xFF\xD8\xFF"
+        ) {
             throw new \moodle_exception('badscreenshot', 'local_examheartbeat');
         }
         $context = \context_module::instance((int) $session->cmid);

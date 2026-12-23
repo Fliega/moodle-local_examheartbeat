@@ -11,7 +11,7 @@
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952b3?logo=bootstrap&logoColor=white)
 ![License](https://img.shields.io/badge/license-GPL%20v3%2B-blue)
 ![Maturity](https://img.shields.io/badge/maturity-beta-orange)
-![Version](https://img.shields.io/badge/version-1.4.0-informational)
+![Version](https://img.shields.io/badge/version-1.4.1-informational)
 ![AMD](https://img.shields.io/badge/AMD-prebuilt-success)
 ![Author](https://img.shields.io/badge/by-Fliega-ff5a5f)
 
@@ -195,7 +195,7 @@ Alerts are de-duplicated per learner and type, have a severity, and can be ackno
 ### Act
 - **Message** one, many or all, with confirmation and receipts.
 - **Lock screen** (a pause) and **Block from exam** (a stop), each with a message the learner sees.
-- **Block and end** also submits the attempt on the server so it cannot be bypassed.
+- **Block and end** also submits the attempt on the server so it cannot be bypassed. Lock and block alone act in the learner's browser, so choose this one when the stop has to hold.
 - **Extend time** for one learner using Moodle's own override system.
 - **Overrides**, **roles**, **end attempt**, **results** and the **Moodle overrides page** from the same drawer.
 - **Ask for a screenshot** from learners who share their screen.
@@ -207,7 +207,7 @@ Alerts are de-duplicated per learner and type, have a severity, and can be ackno
 
 ### Report
 - One report, rendered as **Markdown, HTML, plain text**, printable, and ready to email.
-- **Sharing**: email up to 10 recipients, or create a link that expires, can be switched off, counts its views and hides learner names by default.
+- **Sharing**: email up to 10 recipients, or create a link that expires after 90 days at most, can be switched off, counts its views and hides learner names by default. Copy the link when you create it: it is shown only once.
 
 ### Protect privacy
 - Screen sharing is always the learner's choice, every time.
@@ -290,12 +290,14 @@ Moodle 5.0 or newer, PHP 8.2 or newer. Bootstrap 5 only, no legacy classes.
 |---|---|---|
 | `local/examheartbeat:view` | Teacher, Editing teacher, Manager | Watch exams |
 | `local/examheartbeat:message` | Teacher, Editing teacher, Manager | Messages, locks |
-| `local/examheartbeat:override` | Editing teacher, Manager | Time, blocks, ending attempts, roles |
+| `local/examheartbeat:override` | Editing teacher, Manager | Extra time, *Block from exam*, *Block and end*, ending attempts, roles |
 | `local/examheartbeat:viewscreens` | Editing teacher, Manager | See shared screenshots |
 | `local/examheartbeat:configure` | Editing teacher, Manager | Per quiz settings |
 | `local/examheartbeat:annotate` | Teacher, Editing teacher, Manager | Incident log |
 | `local/examheartbeat:report` | Teacher, Editing teacher, Manager | Exam report |
-| `local/examheartbeat:share` | Editing teacher, Manager | Email and links |
+| `local/examheartbeat:share` | Editing teacher, Manager | Email and links (needs `report` too) |
+
+The list of learners needs `report` or `viewscreens`. In a quiz with separate groups, people without `moodle/site:accessallgroups` see and handle only the learners of their own groups.
 
 Check `db/access.php` for the exact archetypes on your version.
 
@@ -375,7 +377,7 @@ Learner browser            Moodle                         Proctor browser
 - **Delta polling** sends only new events after the last id.
 - **Per minute task** evaluates time based rules, so a learner who vanishes is still flagged.
 - **Report pipeline**: one data array, one block list, rendered to Markdown, HTML or text.
-- **Share links** are random 48 character tokens served by a public, read only page.
+- **Share links** are random 48 character tokens served by a public, read only page. Only a hash is stored, and a link works only while its creator may share the report.
 
 More in [docs/FEATURES.md](docs/FEATURES.md), [docs/REPORTS.md](docs/REPORTS.md) and [docs/PRIVACY.md](docs/PRIVACY.md).
 

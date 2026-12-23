@@ -243,6 +243,18 @@ class notes {
     }
 
     /**
+     * The learner a note is about.
+     *
+     * @param int $noteid Note id.
+     * @param int $quizid Quiz id.
+     * @return int Learner id, 0 for an exam wide note.
+     */
+    public static function learner(int $noteid, int $quizid): int {
+        global $DB;
+        return (int) $DB->get_field('local_examheartbeat_note', 'userid', ['id' => $noteid, 'quizid' => $quizid], MUST_EXIST);
+    }
+
+    /**
      * The audit trail of one note.
      *
      * @param int $noteid Note id.

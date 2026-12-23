@@ -363,11 +363,11 @@ class report_format {
                     break;
                 case 'bars':
                     $top = max(1, max(array_column($block['rows'], 1)));
-                    $lines = ['**' . $block['title'] . '**', '```'];
+                    $lines = ['**' . $block['title'] . '**', self::fence()];
                     foreach ($block['rows'] as $row) {
                         $lines[] = str_pad($row[0], 8) . ' ' . str_repeat('█', (int) round($row[1] * 24 / $top)) . ' ' . $row[1];
                     }
-                    $lines[] = '```';
+                    $lines[] = self::fence();
                     $out[] = implode("\n", $lines);
                     break;
                 case 'verdict':
@@ -383,6 +383,15 @@ class report_format {
     }
 
     /**
+     * Marks the start and the end of a block with fixed character width in Markdown.
+     *
+     * @return string
+     */
+    private static function fence(): string {
+        return str_repeat(chr(96), 3);
+    }
+
+    /**
      * Plain text, for the text part of an email.
      *
      * @param array[] $blocks Blocks.
@@ -391,7 +400,7 @@ class report_format {
     public static function text(array $blocks): string {
         $md = self::markdown($blocks);
         $md = preg_replace('/^#+ /m', '', $md);
-        $md = str_replace(['**', '```'], '', $md);
+        $md = str_replace(['**', self::fence()], '', $md);
         return preg_replace('/^\| --- .*$\n?/m', '', $md);
     }
 

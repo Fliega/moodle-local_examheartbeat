@@ -34,8 +34,8 @@ use local_examheartbeat\local\screenshots;
  */
 class provider implements
     \core_privacy\local\metadata\provider,
-    \core_privacy\local\request\plugin\provider,
-    \core_privacy\local\request\core_userlist_provider {
+    \core_privacy\local\request\core_userlist_provider,
+    \core_privacy\local\request\plugin\provider {
     /** @var string[][] Tables with a quiz id, and the columns that hold a user id. */
     private const SOURCES = [
         'local_examheartbeat_session' => ['userid'],
@@ -44,6 +44,14 @@ class provider implements
         'local_examheartbeat_command' => ['userid', 'issuedby'],
         'local_examheartbeat_shot' => ['userid'],
         'local_examheartbeat_note' => ['userid', 'authorid'],
+        'local_examheartbeat_share' => ['createdby'],
+    ];
+
+    /** @var string[][] Tables that belong to a row of a table with a quiz id: their user column, the link and that table. */
+    private const DETAILS = [
+        'local_examheartbeat_receipt' => ['userid', 'commandid', 'local_examheartbeat_command'],
+        'local_examheartbeat_notelog' => ['actorid', 'noteid', 'local_examheartbeat_note'],
+        'local_examheartbeat_rtc' => ['viewerid', 'sessionid', 'local_examheartbeat_session'],
     ];
 
     /**
@@ -121,24 +129,21 @@ class provider implements
     }
 
     /**
-     * SQL that selects module contexts holding data about a user.
+     * Every place that holds a user id: the column with its table joined to the quiz id.
      *
-     * @param string $where Condition on the source alias t.
-     * @return string
+     * @return array[] User column and FROM clause; the alias t has the user column, q the quiz id.
      */
-    private static function context_sql(string $where): string {
-        $parts = [];
+    private static function sources(): array {
+        $sources = [];
         foreach (self::SOURCES as $table => $columns) {
             foreach ($columns as $column) {
-                $parts[] = "SELECT ctx.id
-                              FROM {context} ctx
-                              JOIN {course_modules} cm ON cm.id = ctx.instanceid AND ctx.contextlevel = :cl
-                              JOIN {modules} m ON m.id = cm.module AND m.name = 'quiz'
-                              JOIN {{$table}} t ON t.quizid = cm.instance
-                             WHERE t.{$column} = :{$where}";
+                $sources[] = [$column, "{{$table}} t JOIN {{$table}} q ON q.id = t.id"];
             }
         }
-        return implode(' UNION ', $parts);
+        foreach (self::DETAILS as $table => [$column, $link, $parent]) {
+            $sources[] = [$column, "{{$table}} t JOIN {{$parent}} q ON q.id = t.$link"];
+        }
+        return $sources;
     }
 
     /**
@@ -149,8 +154,17 @@ class provider implements
      */
     public static function get_contexts_for_userid(int $userid): contextlist {
         $list = new contextlist();
-        $sql = self::context_sql('userid');
-        $list->add_from_sql($sql, ['cl' => CONTEXT_MODULE, 'userid' => $userid]);
+        foreach (self::sources() as [$column, $from]) {
+            $list->add_from_sql(
+                "SELECT ctx.id
+                   FROM $from
+                   JOIN {course_modules} cm ON cm.instance = q.quizid
+                   JOIN {modules} m ON m.id = cm.module AND m.name = 'quiz'
+                   JOIN {context} ctx ON ctx.instanceid = cm.id AND ctx.contextlevel = :level
+                  WHERE t.$column = :userid",
+                ['level' => CONTEXT_MODULE, 'userid' => $userid]
+            );
+        }
         return $list;
     }
 
@@ -164,17 +178,16 @@ class provider implements
         if (!$context instanceof \context_module) {
             return;
         }
-        foreach (self::SOURCES as $table => $columns) {
-            foreach ($columns as $column) {
-                $userlist->add_from_sql(
-                    $column,
-                    "SELECT t.{$column} FROM {{$table}} t
-                       JOIN {course_modules} cm ON cm.instance = t.quizid AND cm.id = :cmid
-                       JOIN {modules} m ON m.id = cm.module AND m.name = 'quiz'
-                      WHERE t.{$column} > 0",
-                    ['cmid' => $context->instanceid]
-                );
-            }
+        foreach (self::sources() as [$column, $from]) {
+            $userlist->add_from_sql(
+                $column,
+                "SELECT t.$column
+                   FROM $from
+                   JOIN {course_modules} cm ON cm.instance = q.quizid AND cm.id = :cmid
+                   JOIN {modules} m ON m.id = cm.module AND m.name = 'quiz'
+                  WHERE t.$column > 0",
+                ['cmid' => $context->instanceid]
+            );
         }
     }
 
@@ -213,14 +226,56 @@ class provider implements
                     '',
                     'id, reason, filesize, width, height, timecreated'
                 )),
+                'messages' => array_values($DB->get_records_sql(
+                    "SELECT c.id, c.type, c.payload, c.timecreated, r.timedelivered, r.timeack
+                       FROM {local_examheartbeat_command} c
+                  LEFT JOIN {local_examheartbeat_receipt} r ON r.commandid = c.id AND r.userid = :receiver
+                      WHERE c.quizid = :quizid AND (c.userid = :userid OR r.id IS NOT NULL)
+                   ORDER BY c.id",
+                    ['receiver' => $userid, 'quizid' => $quizid, 'userid' => $userid]
+                )),
+                'messages_sent' => array_values($DB->get_records(
+                    'local_examheartbeat_command',
+                    ['quizid' => $quizid, 'issuedby' => $userid],
+                    'id',
+                    'id, type, payload, timecreated'
+                )),
+                'actions' => array_values($DB->get_records(
+                    'local_examheartbeat_event',
+                    ['quizid' => $quizid, 'actorid' => $userid],
+                    'id',
+                    'id, type, detail, timecreated'
+                )),
+                'alerts_handled' => array_values($DB->get_records(
+                    'local_examheartbeat_alert',
+                    ['quizid' => $quizid, 'ackby' => $userid],
+                    'id',
+                    'id, type, note, timecreated'
+                )),
+                'note_changes' => array_values($DB->get_records_sql(
+                    "SELECT l.id, l.action, l.detail, l.timecreated
+                       FROM {local_examheartbeat_notelog} l
+                       JOIN {local_examheartbeat_note} n ON n.id = l.noteid
+                      WHERE n.quizid = :quizid AND l.actorid = :userid
+                   ORDER BY l.id",
+                    ['quizid' => $quizid, 'userid' => $userid]
+                )),
+                'share_links' => array_values($DB->get_records(
+                    'local_examheartbeat_share',
+                    ['quizid' => $quizid, 'createdby' => $userid],
+                    'id',
+                    'id, anonymise, expires, revoked, views, timecreated'
+                )),
             ];
             writer::with_context($context)->export_data([get_string('pluginname', 'local_examheartbeat')], (object) $data);
-            writer::with_context($context)->export_area_files(
-                [get_string('pluginname', 'local_examheartbeat')],
-                'local_examheartbeat',
-                screenshots::AREA,
-                0
-            );
+            foreach ($data['screenshots'] as $shot) {
+                writer::with_context($context)->export_area_files(
+                    [get_string('pluginname', 'local_examheartbeat')],
+                    'local_examheartbeat',
+                    screenshots::AREA,
+                    $shot->id
+                );
+            }
         }
     }
 
@@ -270,8 +325,8 @@ class provider implements
     /**
      * Removes data about learners, or about everyone, from a quiz.
      *
-     * Records that staff wrote about a learner are deleted with the learner. What staff authored about others
-     * is kept as the institution's own record of the sitting, with the learner link removed on erasure.
+     * Records that staff wrote about a learner are deleted with the learner. What staff did or wrote about others
+     * is kept as the institution's own record of the sitting, without the staff member's id. Their share links stop working.
      *
      * @param int $quizid Quiz id.
      * @param int[]|null $userids Learners, null for everyone.
@@ -304,22 +359,37 @@ class provider implements
             \local_examheartbeat\local\live::clear($session);
             \local_examheartbeat\local\live::rtc_stop($session);
         }
-        $commands = $DB->get_fieldset_select('local_examheartbeat_command', 'id', $learner, $learnerparams);
-        if ($commands) {
-            [$cin, $cparams] = $DB->get_in_or_equal($commands, SQL_PARAMS_NAMED);
-            $DB->delete_records_select('local_examheartbeat_receipt', "commandid $cin", $cparams);
-        }
-        if ($userids !== null) {
-            [$uin, $uparams] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
-            $DB->delete_records_select('local_examheartbeat_receipt', "userid $uin", $uparams);
-        }
-        $noteids = $DB->get_fieldset_select('local_examheartbeat_note', 'id', $learner, $learnerparams);
-        if ($noteids) {
-            [$nin, $nparams] = $DB->get_in_or_equal($noteids, SQL_PARAMS_NAMED);
-            $DB->delete_records_select('local_examheartbeat_notelog', "noteid $nin", $nparams);
+        foreach (self::DETAILS as $table => [, $link, $parent]) {
+            $DB->delete_records_select($table, "$link IN (SELECT id FROM {{$parent}} WHERE $learner)", $learnerparams);
         }
         foreach (['shot', 'command', 'note', 'alert', 'event', 'session'] as $table) {
             $DB->delete_records_select('local_examheartbeat_' . $table, $learner, $learnerparams);
+        }
+        if ($userids === null) {
+            $DB->delete_records('local_examheartbeat_share', $params);
+            return;
+        }
+        // Receipts of messages to everyone.
+        $DB->delete_records_select(
+            'local_examheartbeat_receipt',
+            "userid $insql AND commandid IN (SELECT id FROM {local_examheartbeat_command} WHERE $where)",
+            $learnerparams
+        );
+        // What these people did as staff.
+        foreach (self::SOURCES as $table => $columns) {
+            foreach (array_diff($columns, ['userid']) as $column) {
+                $DB->set_field_select($table, $column, 0, "$where AND $column $insql", $learnerparams);
+            }
+        }
+        foreach (['notelog', 'rtc'] as $name) {
+            [$column, $link, $parent] = self::DETAILS['local_examheartbeat_' . $name];
+            $DB->set_field_select(
+                'local_examheartbeat_' . $name,
+                $column,
+                0,
+                "$column $insql AND $link IN (SELECT id FROM {{$parent}} WHERE $where)",
+                $learnerparams
+            );
         }
     }
 }

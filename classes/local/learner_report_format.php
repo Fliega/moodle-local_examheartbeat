@@ -190,7 +190,7 @@ class learner_report_format {
             self::str('js_restarts') => $v['restarts'],
             self::str('js_screenshare') => self::str('lr_screen_' . max(0, min(4, $v['screen']))),
             self::str('js_camera') => self::str('lr_cam_' . max(0, min(4, $v['camera']))),
-            self::str('lr_useragent') =>$v['useragent'] ?: '–',
+            self::str('lr_useragent') => $v['useragent'] ?: '–',
         ]);
 
         $out .= html_writer::tag('h3', s(self::str('js_alerts')) . ' (' . count($d['alerts']) . ')', ['class' => 'h5 mt-4']);
@@ -313,8 +313,11 @@ class learner_report_format {
                     'aria-label' => self::str('js_next')])
                 . html_writer::empty_tag('input', ['type' => 'range', 'class' => 'form-range', 'min' => 0, 'max' => $last,
                     'value' => $last, 'data-tl' => 'range', 'style' => 'flex:1', 'aria-label' => self::str('js_shottimeline')])
-                . html_writer::span(s($items[$last]['t']) . ' · ' . ($last + 1) . ' / ' . ($last + 1), 'small text-muted',
-                    ['data-tl' => 'label', 'style' => 'white-space:nowrap']),
+                . html_writer::span(
+                    s($items[$last]['t']) . ' · ' . ($last + 1) . ' / ' . ($last + 1),
+                    'small text-muted',
+                    ['data-tl' => 'label', 'style' => 'white-space:nowrap']
+                ),
                 'd-flex align-items-center gap-2 mt-2'
             ),
             'ehb-timeline-viewer mb-4',

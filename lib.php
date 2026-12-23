@@ -23,8 +23,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Adds the dashboard to the settings of a quiz.
  *
@@ -113,6 +111,10 @@ function local_examheartbeat_pluginfile(
     if (!$shot) {
         return false;
     }
+    $allowed = \local_examheartbeat\local\access::allowed_userids($cm, $context);
+    if ($allowed !== null && !in_array((int) $shot->userid, $allowed, true)) {
+        return false;
+    }
     $file = get_file_storage()->get_file($context->id, 'local_examheartbeat', 'screenshot', $itemid, '/', $filename);
     if (!$file) {
         return false;
@@ -132,8 +134,10 @@ function local_examheartbeat_pluginfile(
  */
 function local_examheartbeat_coursemodule_standard_elements($formwrapper, $mform): void {
     $current = $formwrapper->get_current();
-    if (empty($current->modulename) || $current->modulename !== 'quiz'
-            || !has_capability('local/examheartbeat:configure', $formwrapper->get_context())) {
+    if (
+        empty($current->modulename) || $current->modulename !== 'quiz'
+            || !has_capability('local/examheartbeat:configure', $formwrapper->get_context())
+    ) {
         return;
     }
     $cfg = !empty($current->instance)
