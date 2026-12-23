@@ -33,7 +33,7 @@ One report per quiz, built on demand from the monitoring data and Moodle's attem
 
 Flagged items, in this order: negative discrimination (usually a wrong answer key), too hard (facility below 0.2), too easy (facility above 0.95), and weak discrimination (below 0.1).
 
-Item analysis reads the last step of every question attempt. This is the part that most needs checking on your Moodle version.
+Item analysis reads the last step of every question attempt. Check these figures against the quiz statistics of your Moodle version.
 
 ## The verdict
 
@@ -44,7 +44,7 @@ Item analysis reads the last step of every question attempt. This is the part th
 | Disrupted | Mass loss, 10 percent or more of learners affected, overshoots of 5 percent or more, three or more escalations, or an unaddressed incident |
 | Compromised | A show stopper, 10 or more outage minutes, or three or more unaddressed incidents |
 
-The reasons are listed under the verdict so nobody has to guess.
+The reasons are listed under the verdict.
 
 ## Sharing
 

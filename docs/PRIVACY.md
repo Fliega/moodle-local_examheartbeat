@@ -20,11 +20,11 @@ Exam monitoring touches personal data. This page describes what Exam Heartbeat s
 
 - Camera images. The camera check only reads whether a camera is live.
 - Keystrokes or typed answers.
-- Anything from outside the quiz page.
+- Activity outside the quiz page, except what a shared screen shows. Screenshots and live view contain everything that the learner shares, including other windows.
 
 ## Learner transparency
 
-A badge tells learners that monitoring is on. Screen sharing is requested with a plain explanation and can be refused. Refusal is recorded, and whether it matters is your policy: optional, required or enforced.
+A badge tells learners that monitoring is on. Screen sharing is requested with a plain explanation and can be refused. Refusal is recorded, and whether it matters is your policy: optional, required or enforced. In the mode *enforced*, the quiz stays locked until the screen is shared.
 
 ## Controls
 
@@ -47,7 +47,7 @@ The notice informs; it does not ask for a separate agreement. If your institutio
 
 ## Live view (1.2.0)
 
-Live view lets a proctor watch a shared screen as it is now. While someone watches, the learner's browser sends a small picture every two seconds. Only the newest picture exists, as one file per attempt; it is deleted as soon as nobody watches, and old ones are cleared every minute. Live view is never recorded and never joins the screenshots. The learner is told before the exam and sees a sign on screen while someone watches. The start of each viewing is written to the learner's timeline. Switch it off per quiz with the **Live view** setting.
+Live view lets a proctor watch a shared screen as it is now. While someone watches, the learner's browser sends a small picture every two seconds. Only the newest picture exists, as one file per attempt; it is deleted as soon as nobody watches, and old ones are cleared every minute. Live view is never recorded and never joins the screenshots. The learner is told before the exam and sees a sign on screen while someone watches. The start of each viewing is written to the learner's timeline. Switch it off per quiz with the setting **Live screen sharing (video)**. Since version 1.3.0, these pictures are only used until the live video runs or when a network blocks it.
 
 ## Live video (1.3.0)
 

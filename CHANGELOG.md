@@ -1,4 +1,4 @@
-# Changes
+# Changelog
 
 ## 1.4.2
 
