@@ -47,7 +47,8 @@ $safe = static function ($value) {
     return $value;
 };
 $stamp = static fn($t) => $t ? userdate((int) $t, '%Y-%m-%d %H:%M:%S') : '';
-$base = clean_filename(format_string($quiz->name) . '-' . $type);
+$name = format_string($quiz->name, true, ['escape' => false]);
+$base = clean_filename($name . '-' . $type);
 $allowed = null;
 
 if ($type === 'report') {
@@ -61,7 +62,7 @@ if ($type === 'report') {
     if ($format === 'html') {
         header('Content-Type: text/html; charset=utf-8');
         header('Content-Disposition: attachment; filename="' . $base . '.html"');
-        echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' . s(format_string($quiz->name)) . '</title></head><body>';
+        echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' . s($name) . '</title></head><body>';
         echo \local_examheartbeat\local\report_format::html($blocks, true) . '</body></html>';
     } else {
         header('Content-Type: text/markdown; charset=utf-8');

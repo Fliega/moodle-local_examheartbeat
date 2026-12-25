@@ -103,11 +103,11 @@ class learner_report_format {
             }
             $body .= html_writer::tag('tr', $tds);
         }
-        return html_writer::tag(
+        return html_writer::div(html_writer::tag(
             'table',
             html_writer::tag('thead', html_writer::tag('tr', $th)) . html_writer::tag('tbody', $body),
             ['class' => 'table table-sm table-striped ehb-lr-table']
-        );
+        ), 'table-responsive');
     }
 
     /**
@@ -312,13 +312,14 @@ class learner_report_format {
                 . html_writer::tag('button', '▶|', ['type' => 'button', 'class' => 'btn btn-secondary btn-sm', 'data-tl' => 'next',
                     'aria-label' => self::str('js_next')])
                 . html_writer::empty_tag('input', ['type' => 'range', 'class' => 'form-range', 'min' => 0, 'max' => $last,
-                    'value' => $last, 'data-tl' => 'range', 'style' => 'flex:1', 'aria-label' => self::str('js_shottimeline')])
+                    'value' => $last, 'data-tl' => 'range', 'style' => 'flex:1 1 8rem',
+                    'aria-label' => self::str('js_shottimeline')])
                 . html_writer::span(
                     s($items[$last]['t']) . ' · ' . ($last + 1) . ' / ' . ($last + 1),
                     'small text-muted',
                     ['data-tl' => 'label', 'style' => 'white-space:nowrap']
                 ),
-                'd-flex align-items-center gap-2 mt-2'
+                'd-flex flex-wrap align-items-center gap-2 mt-2'
             ),
             'ehb-timeline-viewer mb-4',
             ['id' => $id]
@@ -400,9 +401,10 @@ class learner_report_format {
             $out .= html_writer::tag('figure', $link . html_writer::tag(
                 'figcaption',
                 s($caption),
-                ['class' => 'small text-muted']
-            ), [
+                ['class' => empty($opts['embed']) ? 'text-muted px-1' : 'small text-muted']
+            ), empty($opts['embed']) ? ['class' => 'ehb-shot m-0'] : [
                 'class' => 'ehb-shot',
+                // The downloaded file has no style sheet of the plugin.
                 'style' => 'display:inline-block;width:240px;margin:0 8px 12px 0;vertical-align:top',
             ]);
         }

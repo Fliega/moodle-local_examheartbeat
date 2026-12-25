@@ -52,18 +52,13 @@ class report {
            ORDER BY s.timestart ASC",
             ['quizid' => $quizid] + $rparams
         );
-        $overrides = [];
-        foreach ($DB->get_records('quiz_overrides', ['quiz' => $quizid]) as $o) {
-            if ($o->userid) {
-                $overrides[(int) $o->userid] = $o;
-            }
-        }
+        $limits = overrides::limits($quiz);
         $participation = self::participation($rows);
-        $availability = self::availability($quizid, $rows, $now);
+        $availability = self::availability($quizid, $rows, $now, $allowed !== null);
         $integrity = self::integrity($quizid, $rows, $allowed);
-        $timing = self::timing($quiz, $rows, $overrides);
+        $timing = self::timing($quiz, $rows, $limits);
         $unanswered = self::unanswered($rows);
-        $exceptions = self::exceptions($quizid, $rows, $overrides, $allowed);
+        $exceptions = self::exceptions($quiz, $rows, $limits, $allowed);
         $incidents = self::incidents($quizid, $allowed);
         $devices = self::devices($quizid, $rows, $allowed);
         $academics = self::academics($quiz, $rows, $timing['used']);
@@ -91,7 +86,7 @@ class report {
             'quiz' => [
                 'id' => $quizid,
                 'cmid' => (int) $cm->id,
-                'name' => format_string($quiz->name),
+                'name' => format_string($quiz->name, true, ['escape' => false]),
                 'timelimit' => (int) $quiz->timelimit,
                 'timeopen' => (int) $quiz->timeopen,
                 'timeclose' => (int) $quiz->timeclose,
@@ -139,9 +134,10 @@ class report {
      * @param int $quizid Quiz id.
      * @param \stdClass[] $rows Sessions.
      * @param int $now Current time.
+     * @param bool $restricted Whether the sessions are only those of some groups.
      * @return array
      */
-    private static function availability(int $quizid, array $rows, int $now): array {
+    private static function availability(int $quizid, array $rows, int $now, bool $restricted): array {
         global $DB;
         $empty = [
             'windows' => [], 'outageminutes' => 0, 'massloss' => 0, 'peaklive' => 0, 'peaktime' => 0,
@@ -174,6 +170,11 @@ class report {
             $beats += (int) $stat->beats;
         }
         $windows = report_logic::windows($series);
+        if ($restricted) {
+            // The counts per minute cover the whole quiz, so these two come from the visible sessions.
+            [$peak, $peaktime] = report_logic::peak($rows, $now);
+            $beats = array_sum(array_column($rows, 'beats'));
+        }
         $outage = 0;
         $massloss = 0;
         foreach ($windows as $window) {
@@ -208,28 +209,20 @@ class report {
         global $DB;
         [$restrict, $params] = access::restrict_sql($allowed, 'userid');
         $alerts = $DB->get_records_sql(
-            "SELECT type, severity, COUNT(1) AS total, COUNT(DISTINCT userid) AS learners
+            "SELECT type, COUNT(1) AS total, COUNT(DISTINCT userid) AS learners,
+                    SUM(CASE WHEN severity = :critical THEN 1 ELSE 0 END) AS critical
                FROM {local_examheartbeat_alert}
               WHERE quizid = :quizid $restrict
-           GROUP BY type, severity",
-            ['quizid' => $quizid] + $params
+           GROUP BY type",
+            ['quizid' => $quizid, 'critical' => logic::SEV_CRITICAL] + $params
         );
         $bytype = [];
         $critical = 0;
-        $lostlearners = 0;
         foreach ($alerts as $alert) {
-            $type = $alert->type;
-            $bytype[$type] = [
-                'alerts' => ($bytype[$type]['alerts'] ?? 0) + (int) $alert->total,
-                'learners' => max($bytype[$type]['learners'] ?? 0, (int) $alert->learners),
-            ];
-            if ((int) $alert->severity === logic::SEV_CRITICAL) {
-                $critical += (int) $alert->total;
-            }
-            if ($type === 'lost') {
-                $lostlearners = max($lostlearners, (int) $alert->learners);
-            }
+            $bytype[$alert->type] = ['alerts' => (int) $alert->total, 'learners' => (int) $alert->learners];
+            $critical += (int) $alert->critical;
         }
+        $lostlearners = $bytype['lost']['learners'] ?? 0;
         arsort($bytype);
         $risky = 0;
         foreach ($rows as $row) {
@@ -337,10 +330,10 @@ class report {
      *
      * @param \stdClass $quiz Quiz record.
      * @param \stdClass[] $rows Sessions.
-     * @param \stdClass[] $overrides User overrides by user id.
+     * @param int[][] $limits Limits of the learners with an override, from overrides::limits().
      * @return array Includes the list of seconds used under the key used for later statistics.
      */
-    private static function timing(\stdClass $quiz, array $rows, array $overrides): array {
+    private static function timing(\stdClass $quiz, array $rows, array $limits): array {
         $used = [];
         $overshots = 0;
         $worst = 0;
@@ -352,9 +345,8 @@ class report {
             }
             $seconds = max(0, (int) $row->timefinish - (int) $row->timestart);
             $used[] = (float) $seconds;
-            $o = $overrides[(int) $row->userid] ?? null;
-            $limit = $o && $o->timelimit !== null ? (int) $o->timelimit : (int) $quiz->timelimit;
-            $close = $o && $o->timeclose !== null ? (int) $o->timeclose : (int) $quiz->timeclose;
+            $limit = $limits[(int) $row->userid]['timelimit'] ?? (int) $quiz->timelimit;
+            $close = $limits[(int) $row->userid]['timeclose'] ?? (int) $quiz->timeclose;
             $deadline = logic::deadline(null, (int) $row->timestart, $limit, $close);
             if ($limit > 0) {
                 $limited++;
@@ -408,13 +400,13 @@ class report {
     /**
      * Everything that was granted or done on top of the plain rules.
      *
-     * @param int $quizid Quiz id.
+     * @param \stdClass $quiz Quiz record.
      * @param \stdClass[] $rows Sessions.
-     * @param \stdClass[] $overrides User overrides by user id.
+     * @param int[][] $limits Limits of the learners with an override, from overrides::limits().
      * @param int[]|null $allowed Visible learners.
      * @return array
      */
-    private static function exceptions(int $quizid, array $rows, array $overrides, ?array $allowed): array {
+    private static function exceptions(\stdClass $quiz, array $rows, array $limits, ?array $allowed): array {
         global $DB;
         [$restrict, $params] = access::restrict_sql($allowed, 'userid');
         $events = $DB->get_records_sql(
@@ -423,20 +415,16 @@ class report {
               WHERE quizid = :quizid AND type IN ('timer_extended', 'forcesubmit', 'role_granted', 'role_revoked',
                     'locked', 'unlocked', 'blocked', 'message_sent', 'message_ack', 'snapshot_requested')$restrict
            GROUP BY type",
-            ['quizid' => $quizid] + $params
+            ['quizid' => $quiz->id] + $params
         );
         $by = [];
         foreach ($events as $event) {
             $by[$event->type] = ['total' => (int) $event->total, 'learners' => (int) $event->learners];
         }
-        $userids = array_column($rows, 'userid');
-        $withoverride = count(array_intersect(array_keys($overrides), array_map('intval', $userids)));
-        $extra = 0;
-        foreach ($overrides as $o) {
-            $extra += $o->timelimit !== null ? 1 : 0;
-        }
+        $limits = array_intersect_key($limits, array_column($rows, 'userid', 'userid'));
+        $extra = count(array_filter($limits, static fn($limit) => $limit['timelimit'] !== (int) $quiz->timelimit));
         return [
-            'overrides' => $withoverride,
+            'overrides' => count($limits),
             'extensions' => $by['timer_extended']['total'] ?? 0,
             'extendedlearners' => $by['timer_extended']['learners'] ?? 0,
             'forcesubmits' => $by['forcesubmit']['total'] ?? 0,
@@ -497,6 +485,7 @@ class report {
      * @return array
      */
     private static function academics(\stdClass $quiz, array $rows, array $used): array {
+        global $DB;
         $max = (float) $quiz->sumgrades;
         $grades = [];
         $usages = [];
@@ -528,8 +517,14 @@ class report {
         $out['kurtosis'] = psychometrics::kurtosis($grades);
         $out['cihalf'] = psychometrics::ci95_halfwidth($grades);
         $out['histogram'] = psychometrics::histogram($grades, 10, 0.0, 100.0);
-        if ((float) $quiz->grade > 0 && !empty($quiz->gradepass)) {
-            $passpercent = (float) $quiz->gradepass * 100 / (float) $quiz->grade;
+        // The grade to pass belongs to the gradebook, not to the quiz.
+        $gradepass = (float) $DB->get_field(
+            'grade_items',
+            'gradepass',
+            ['itemtype' => 'mod', 'itemmodule' => 'quiz', 'iteminstance' => $quiz->id, 'itemnumber' => 0]
+        );
+        if ((float) $quiz->grade > 0 && $gradepass > 0) {
+            $passpercent = $gradepass * 100 / (float) $quiz->grade;
             $pass = count(array_filter($grades, static fn($g) => $g >= $passpercent - 1e-9));
             $out['passgrade'] = round($passpercent, 1);
             $out['passcount'] = $pass;

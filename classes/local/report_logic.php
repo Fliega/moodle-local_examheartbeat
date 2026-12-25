@@ -100,6 +100,32 @@ class report_logic {
     }
 
     /**
+     * The largest number of attempts that ran at the same time.
+     *
+     * @param \stdClass[] $rows Sessions with timestart and timefinished (0 while running).
+     * @param int $now Current time.
+     * @return int[] Number of attempts, and when that number was reached.
+     */
+    public static function peak(array $rows, int $now): array {
+        $changes = [];
+        foreach ($rows as $row) {
+            $end = (int) $row->timefinished ?: $now + 1;
+            $changes[(int) $row->timestart] = ($changes[(int) $row->timestart] ?? 0) + 1;
+            $changes[$end] = ($changes[$end] ?? 0) - 1;
+        }
+        ksort($changes);
+        $live = 0;
+        $peak = [0, 0];
+        foreach ($changes as $time => $change) {
+            $live += $change;
+            if ($live > $peak[0]) {
+                $peak = [$live, $time];
+            }
+        }
+        return $peak;
+    }
+
+    /**
      * Rates how the sitting went.
      *
      * @param array $m Measures: outageminutes, massloss, showstoppers, unresolved, escalated, incidents, lostpct,

@@ -66,7 +66,7 @@ if ($download === 'html') {
         $now
     );
     $name = clean_filename(
-        format_string($quiz->name) . ' - ' . $data['learner']['name'] . ' - attempt ' . $data['attempt']['number']
+        $data['quiz']['name'] . ' - ' . $data['learner']['name'] . ' - attempt ' . $data['attempt']['number']
     );
     header('Content-Type: text/html; charset=utf-8');
     header('Content-Disposition: attachment; filename="' . $name . '.html"');

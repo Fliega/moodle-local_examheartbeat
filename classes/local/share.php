@@ -205,7 +205,7 @@ class share {
         $note = trim(clean_param($message, PARAM_TEXT));
         $html = ($note !== '' ? '<p>' . s($note) . '</p><hr>' : '') . report_format::html($blocks, true);
         $text = ($note !== '' ? $note . "\n\n----\n\n" : '') . report_format::text($blocks);
-        $subject = get_string('email_subject', 'local_examheartbeat', format_string($quiz->name));
+        $subject = get_string('email_subject', 'local_examheartbeat', format_string($quiz->name, true, ['escape' => false]));
         $sent = [];
         $failed = [];
         foreach ($addresses as $address) {

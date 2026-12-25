@@ -40,6 +40,10 @@ $PAGE->set_context($context);
 $PAGE->set_pagelayout('embedded');
 $PAGE->set_title(get_string('monitortitle', 'local_examheartbeat', format_string($quiz->name)));
 $PAGE->add_body_class('ehb-page');
+if (method_exists($PAGE, 'set_show_navigation_footer')) {
+    // The course navigation of Moodle 5.3 would lie over the wall and the alerts.
+    $PAGE->set_show_navigation_footer(false);
+}
 
 $caps = [];
 foreach (['view', 'message', 'override', 'viewscreens', 'configure', 'annotate', 'report', 'share'] as $name) {
@@ -55,8 +59,8 @@ $cfg = \local_examheartbeat\local\config_manager::get((int) $quiz->id);
 $config = [
     'cmid' => (int) $cm->id,
     'quizid' => (int) $quiz->id,
-    'name' => format_string($quiz->name),
-    'course' => format_string($course->shortname),
+    'name' => format_string($quiz->name, true, ['escape' => false]),
+    'course' => format_string($course->shortname, true, ['escape' => false]),
     'interval' => 5,
     'caps' => $caps,
     'roles' => $roles,
@@ -83,8 +87,8 @@ $PAGE->requires->js_call_amd('local_examheartbeat/monitor', 'init', [['cmid' => 
 
 echo $OUTPUT->header();
 echo $OUTPUT->render_from_template('local_examheartbeat/monitor', [
-    'name' => format_string($quiz->name),
-    'course' => format_string($course->fullname),
+    'name' => format_string($quiz->name, true, ['escape' => false]),
+    'course' => format_string($course->fullname, true, ['escape' => false]),
     'courseurl' => $config['urls']['course'],
     'opsurl' => $config['urls']['ops'],
     'canconfigure' => $caps['configure'],

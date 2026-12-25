@@ -183,7 +183,11 @@ class learner_report {
         $shots = $withshots ? screenshots::for_session($session) : [];
         return [
             'generated' => $now,
-            'quiz' => ['id' => $quizid, 'name' => format_string($quiz->name), 'timelimit' => (int) $quiz->timelimit],
+            'quiz' => [
+                'id' => $quizid,
+                'name' => format_string($quiz->name, true, ['escape' => false]),
+                'timelimit' => (int) $quiz->timelimit,
+            ],
             'learner' => [
                 'userid' => (int) $session->userid,
                 'name' => $names[(int) $session->userid] ?? '?',

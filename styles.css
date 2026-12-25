@@ -536,6 +536,7 @@
 
 .ehb-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.4rem;
 }
 
@@ -594,7 +595,7 @@
 
 .ehb-alerts {
     overflow: auto;
-    flex: 0 1 55%;
+    flex: 0 1 auto;
     padding: 0.5rem;
     display: flex;
     flex-direction: column;
@@ -606,7 +607,9 @@
     margin: 0;
     padding: 0.3rem 0.6rem;
     overflow: auto;
-    flex: 1 1 auto;
+    /* The feed gives way first, so that open alerts stay in sight. */
+    flex: 1 1000 auto;
+    min-height: 12rem;
     font-size: 0.8rem;
 }
 
@@ -708,6 +711,7 @@
     border: 1px solid var(--ehb-line);
     background: transparent;
     color: var(--ehb-text);
+    min-height: 1.5rem;
     padding: 0.05rem 0.5rem;
     border-radius: 6px;
     font-size: 0.75rem;
@@ -1220,6 +1224,11 @@
 .ehb-drawer-tabs button[aria-selected="true"] {
     color: var(--ehb-text);
     border-bottom-color: var(--ehb-accent);
+}
+
+/* White on the filled background, like the tabs of the wall. */
+.ehb-drawer-tabs .ehb-tab.is-active[aria-selected="true"] {
+    color: #fff;
 }
 
 .ehb-drawer-body {
@@ -2248,6 +2257,11 @@ a.ehb-ops-card:hover {
 /* Alert buttons in the narrower drawer keep their words on one line. */
 .ehb-drawer .ehb-alert-btns .btn {
     white-space: nowrap;
+}
+
+.ehb-drawer .ehb-alert-btns {
+    justify-content: flex-end;
+    margin-inline-start: auto;
 }
 
 /* Screens tab: sharing state, the live view and the screenshot timeline. */

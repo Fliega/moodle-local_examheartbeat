@@ -499,21 +499,25 @@ class commands {
         global $DB;
         // The list may hold a 0 for "nobody", which here also stands for messages to everyone.
         [$restrict, $params] = access::restrict_sql($allowed === null ? null : array_merge([0], $allowed), 'c.userid');
+        [$delivered, $dparams] = access::restrict_sql($allowed, 'r.userid');
+        [$acked, $aparams] = access::restrict_sql($allowed, 'r2.userid');
+        [$running, $lparams] = access::restrict_sql($allowed, 'userid');
         $rows = $DB->get_records_sql(
             "SELECT c.id, c.userid, c.payload, c.issuedby, c.timecreated,
-                    (SELECT COUNT(1) FROM {local_examheartbeat_receipt} r WHERE r.commandid = c.id) AS delivered,
-                    (SELECT COUNT(1) FROM {local_examheartbeat_receipt} r2 WHERE r2.commandid = c.id AND r2.timeack > 0) AS acked
+                    (SELECT COUNT(1) FROM {local_examheartbeat_receipt} r WHERE r.commandid = c.id$delivered) AS delivered,
+                    (SELECT COUNT(1) FROM {local_examheartbeat_receipt} r2
+                      WHERE r2.commandid = c.id AND r2.timeack > 0$acked) AS acked
                FROM {local_examheartbeat_command} c
               WHERE c.quizid = :quizid AND c.type = 'message' $restrict
            ORDER BY c.id DESC",
-            ['quizid' => $quizid] + $params,
+            ['quizid' => $quizid] + $params + $dparams + $aparams,
             0,
             $limit
         );
         $live = $DB->count_records_select(
             'local_examheartbeat_session',
-            'quizid = :quizid AND status <> :finished',
-            ['quizid' => $quizid, 'finished' => logic::STATUS_FINISHED]
+            'quizid = :quizid AND status <> :finished' . $running,
+            ['quizid' => $quizid, 'finished' => logic::STATUS_FINISHED] + $lparams
         );
         $names = access::names(array_merge(array_column($rows, 'issuedby'), array_column($rows, 'userid')));
         $out = [];

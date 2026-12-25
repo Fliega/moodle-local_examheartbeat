@@ -71,7 +71,7 @@ echo html_writer::div('', '', [
         'liveview' => $cfg['liveview'],
         'cameramode' => 0,
         'ice' => live::ice_servers(),
-        'quiz' => format_string($cm->name),
+        'quiz' => format_string($cm->name, true, ['escape' => false]),
         'strings' => $strings,
     ]),
 ]);
