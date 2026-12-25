@@ -28,7 +28,7 @@ A badge tells learners that monitoring is on. Screen sharing is requested with a
 
 ## Controls
 
-- Retention settings delete old monitoring data and screenshots on a schedule.
+- Retention settings delete old data every night: screenshots after 90 days, and attempt records, events, alerts and messages after 365 days. The incident log has its own setting, also 365 days, counted from the last change of an incident. The value 0 keeps the data until the quiz is deleted. Exam reports are calculated from this data, so download a report that has to be kept longer.
 - The privacy provider exports and erases a user's data, and deletes everything for a quiz when its context is erased. Erasing a staff member keeps the exam record without their id and ends their share links.
 - Deleting a quiz deletes everything recorded about it.
 - Report sharing hides learner names by default.
@@ -51,7 +51,7 @@ Live view lets a proctor watch a shared screen as it is now. While someone watch
 
 ## Live video (1.3.0)
 
-Live screen sharing sends the shared screen as a video stream straight from the learner's browser to the proctor's browser (WebRTC). The video is not stored anywhere. Moodle keeps only the connection details (which include network addresses) for as long as someone watches, and deletes them within minutes. The browsers may use the STUN or TURN servers set under *Live video connection servers*; the default public STUN server sees both network addresses. Use your own servers, or none inside one campus network, if that matters to you.
+Live screen sharing sends the shared screen as a video stream straight from the learner's browser to the proctor's browser (WebRTC). The video is not stored anywhere. Moodle keeps only the connection details (which include network addresses) for as long as someone watches, and deletes them within minutes. The browsers may use the STUN or TURN servers set under *Live video connection servers*; the default public STUN server sees both network addresses. Use your own servers, or none inside one campus network, if that matters to you. The privacy registry of Moodle lists these servers as an external location.
 
 Screen sharing, screenshots and live video are separate quiz settings. A proctor can ask one learner to share even when the quiz does not ask everyone; the learner decides, and the request is written to their timeline.
 

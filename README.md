@@ -90,7 +90,7 @@ The [user guide](docs/user-guide.md) contains the remaining images.
 | Moodle | 5.0 to 5.3 LTS |
 | PHP | 8.2 or later, as required by the Moodle release |
 | Databases | PostgreSQL and MariaDB (tested), MySQL |
-| Release | 1.4.2 (beta) |
+| Release | 1.4.3 (beta) |
 | Dependencies | None. The companion [`quiz_examheartbeat`](https://github.com/Fliega/moodle-quiz_examheartbeat) is optional. |
 
 Screen sharing needs HTTPS and a desktop browser.
@@ -116,7 +116,8 @@ before the first exam.
 | --- | --- | --- |
 | Lab networks | Empty | Networks of the exam rooms, used to tell exam room devices from own devices |
 | Keep screenshots for (days) | 90 | 0 keeps them until the quiz is deleted |
-| Keep monitoring data for (days) | 365 | 0 keeps the data |
+| Keep monitoring data for (days) | 365 | Attempt records with network address and device details, events, alerts, messages and ended share links. 0 keeps them until the quiz is deleted |
+| Keep the incident log for (days) | 365 | Counted from the last change of an incident. 0 keeps the log until the quiz is deleted |
 | Live video connection servers | Public Google STUN server | STUN or TURN servers for live view. The server sees the network addresses of both browsers |
 | Roles proctors may hand out | None | Roles that can be assigned to one learner in one quiz |
 | Defaults for every quiz | See the guide | Monitoring, screen sharing, checks, reporting interval and alert thresholds |
@@ -160,7 +161,8 @@ groups. The plugin defines 17 web service functions for its own pages; they are 
   mode *Enforced*, the quiz stays locked until the screen is shared.
 - Live video is sent directly between the two browsers. By default, a public STUN server of Google is contacted.
 - Share links are readable without a login. Only a hash of the link is stored, and a link can be revoked.
-- The Privacy API is implemented for export and deletion. Retention periods apply to screenshots and monitoring data.
+- The Privacy API is implemented for export and deletion. Screenshots, monitoring data and the incident log each
+  have a retention period.
 - The legal basis and the information of learners remain the responsibility of the institution. The
   [privacy notes](docs/PRIVACY.md) list all stored data and contain a sample notice.
 

@@ -13,7 +13,8 @@ This guide covers settings, access paths, web services, operation and developmen
 | --- | --- | --- |
 | Lab networks | Empty | Networks of the exam rooms, for example `10.20.0.0/16`. Learners outside them count as using their own device |
 | Keep screenshots for (days) | 90 | 0 keeps screenshots until the quiz is deleted |
-| Keep monitoring data for (days) | 365 | Applies to events, closed alerts, messages, ended share links and heartbeat history. 0 keeps them |
+| Keep monitoring data for (days) | 365 | Applies to the record of each attempt with network address and device details, events, alerts, messages and ended share links, also when an attempt was never submitted. 0 keeps them until the quiz is deleted |
+| Keep the incident log for (days) | 365 | Applies to incidents and their history, counted from the last change. 0 keeps them until the quiz is deleted |
 | Live video connection servers | `stun:stun.l.google.com:19302` | One per line: `stun:host:port` or `turn:host:port\|username\|password`. A TURN server is needed across strict firewalls |
 | Roles proctors may hand out | None | Only roles that the proctor may assign are offered |
 

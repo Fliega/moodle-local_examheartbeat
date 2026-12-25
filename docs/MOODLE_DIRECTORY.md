@@ -40,7 +40,7 @@ Monitoring an exam means processing personal data, so clarify the legal basis an
 
 - Stored are times of activity, network address, browser and device details, battery and connection state, counts of tab switches and copy actions, alerts, messages, incidents and, if used, screenshots.
 - Keystrokes, typed answers and camera images are not recorded. Screenshots contain everything visible on the shared screen, also private windows.
-- Events, closed alerts and messages are deleted after 365 days and screenshots after 90 days. Both periods can be changed. The record of each attempt with its device details, and the incident log, stay until the quiz is deleted.
+- Attempt records with network address and device details, events, alerts, messages and the incident log are deleted after 365 days, and screenshots after 90 days. The periods can be changed. With the value 0, the data stays until the quiz is deleted.
 - Live view connects the two browsers directly. By default, a public STUN server of Google is contacted for this and sees both network addresses. You can enter your own server or none.
 - The Moodle Privacy API is supported for export and deletion.
 

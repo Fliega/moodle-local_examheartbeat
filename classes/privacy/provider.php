@@ -123,6 +123,10 @@ class provider implements
             'createdby' => 'privacy:metadata:share:createdby',
             'token' => 'privacy:metadata:share:token',
         ], 'privacy:metadata:share');
+        $items->add_external_location_link('iceservers', [
+            'ipaddress' => 'privacy:metadata:iceservers:ipaddress',
+            'video' => 'privacy:metadata:iceservers:video',
+        ], 'privacy:metadata:iceservers');
         $items->add_subsystem_link('core_files', [], 'privacy:metadata:files');
         $items->add_subsystem_link('core_message', [], 'privacy:metadata:messages');
         return $items;

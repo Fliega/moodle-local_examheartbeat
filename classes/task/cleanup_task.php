@@ -51,15 +51,21 @@ class cleanup_task extends \core\task\scheduled_task {
         if ($days > 0) {
             $cutoff = $now - $days * DAYSECS;
             $DB->delete_records_select('local_examheartbeat_event', 'timecreated < :c', ['c' => $cutoff]);
-            $DB->delete_records_select('local_examheartbeat_alert', 'timecreated < :c AND status = 2', ['c' => $cutoff]);
-            $DB->delete_records_select('local_examheartbeat_stat', 'timeminute < :c', ['c' => $cutoff]);
             $DB->delete_records_select(
-                'local_examheartbeat_session',
-                'timemodified < :c AND status = :f',
-                ['c' => $cutoff, 'f' => 'finished']
+                'local_examheartbeat_alert',
+                'timecreated < :c AND timemodified < :m',
+                ['c' => $cutoff, 'm' => $cutoff]
             );
+            $DB->delete_records_select('local_examheartbeat_stat', 'timeminute < :c', ['c' => $cutoff]);
+            // Also attempts that were never submitted: they hold the same network address and device details.
+            $DB->delete_records_select('local_examheartbeat_session', 'timemodified < :c', ['c' => $cutoff]);
             $DB->delete_records_select('local_examheartbeat_command', 'timecreated < :c', ['c' => $cutoff]);
             $DB->delete_records_select('local_examheartbeat_share', 'expires < :c', ['c' => $cutoff]);
+        }
+        $notedays = (int) get_config('local_examheartbeat', 'noteretention');
+        if ($notedays > 0) {
+            // The history of a deleted incident goes with the orphans below.
+            $DB->delete_records_select('local_examheartbeat_note', 'timemodified < :c', ['c' => $now - $notedays * DAYSECS]);
         }
         $DB->delete_records_select('local_examheartbeat_stat', 'timeminute < :c', ['c' => $now - 2 * DAYSECS]);
         quiz_data::purge_orphans();

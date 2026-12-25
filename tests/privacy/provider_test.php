@@ -17,6 +17,7 @@
 namespace local_examheartbeat\privacy;
 
 use core_privacy\local\metadata\collection;
+use core_privacy\local\metadata\types\external_location;
 use core_privacy\local\request\approved_contextlist;
 use core_privacy\local\request\approved_userlist;
 use core_privacy\local\request\userlist;
@@ -47,6 +48,10 @@ final class provider_test extends \advanced_testcase {
         foreach (['session', 'event', 'alert', 'command', 'receipt', 'shot', 'note', 'notelog', 'share'] as $table) {
             $this->assertContains('local_examheartbeat_' . $table, $names, $table);
         }
+        // Live video: the default STUN server sees the addresses of both browsers.
+        $external = array_filter($items, static fn($item) => $item instanceof external_location);
+        $this->assertCount(1, $external);
+        $this->assertArrayHasKey('ipaddress', reset($external)->get_privacy_fields());
     }
 
     /**

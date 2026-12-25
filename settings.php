@@ -65,6 +65,13 @@ if ($hassiteconfig && !$ADMIN->locate('local_examheartbeat')) {
             365,
             PARAM_INT
         ));
+        $settings->add(new admin_setting_configtext(
+            'local_examheartbeat/noteretention',
+            get_string('set_noteretention', 'local_examheartbeat'),
+            get_string('set_noteretention_desc', 'local_examheartbeat'),
+            365,
+            PARAM_INT
+        ));
         $settings->add(new admin_setting_configtextarea(
             'local_examheartbeat/iceservers',
             get_string('set_iceservers', 'local_examheartbeat'),
