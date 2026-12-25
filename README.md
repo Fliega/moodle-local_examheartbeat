@@ -90,7 +90,7 @@ The [user guide](docs/user-guide.md) contains the remaining images.
 | Moodle | 5.0 to 5.3 LTS |
 | PHP | 8.2 or later, as required by the Moodle release |
 | Databases | PostgreSQL and MariaDB (tested), MySQL |
-| Release | 1.4.3 (beta) |
+| Release | 1.4.4 (beta) |
 | Dependencies | None. The companion [`quiz_examheartbeat`](https://github.com/Fliega/moodle-quiz_examheartbeat) is optional. |
 
 Screen sharing needs HTTPS and a desktop browser.

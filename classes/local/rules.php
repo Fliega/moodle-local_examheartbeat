@@ -300,17 +300,40 @@ class rules {
     }
 
     /**
+     * Runs the time based rules for every live attempt of a quiz, unless another request is doing so right now.
+     *
+     * The task and every open dashboard call this. One after the other finds the alerts that already exist, while two at
+     * the same moment would raise each of them twice.
+     *
+     * @param int $quizid Quiz id.
+     * @param int|null $now Current time.
+     * @return int[] Number of attempts per status, all 0 when another request was faster.
+     */
+    public static function evaluate_quiz(int $quizid, ?int $now = null): array {
+        $lock = \core\lock\lock_config::get_lock_factory('local_examheartbeat')->get_lock('evaluate_' . $quizid, 0);
+        if (!$lock) {
+            return array_fill_keys([
+                logic::STATUS_ACTIVE, logic::STATUS_IDLE, logic::STATUS_AWAY, logic::STATUS_LOST, logic::STATUS_FINISHED,
+            ], 0);
+        }
+        try {
+            return self::evaluate_sessions($quizid, $now ?? time());
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
      * Runs the time based rules for every live attempt of a quiz.
      *
      * Learners who stop sending heartbeats cannot report anything, so this is how losses are found.
      *
      * @param int $quizid Quiz id.
-     * @param int|null $now Current time.
+     * @param int $now Current time.
      * @return int[] Number of learners per status.
      */
-    public static function evaluate_quiz(int $quizid, ?int $now = null): array {
+    private static function evaluate_sessions(int $quizid, int $now): array {
         global $DB;
-        $now = $now ?? time();
         $cfg = config_manager::get($quizid);
         $counts = [
             logic::STATUS_ACTIVE => 0, logic::STATUS_IDLE => 0, logic::STATUS_AWAY => 0,
@@ -423,21 +446,18 @@ class rules {
                 0,
                 20
             );
+            $name = format_string($cm->name, true, ['escape' => false]);
             foreach ($recipients as $user) {
                 $message = new \core\message\message();
                 $message->component = 'local_examheartbeat';
                 $message->name = 'examended';
                 $message->userfrom = \core_user::get_noreply_user();
                 $message->userto = $user;
-                $message->subject = get_string('ended_subject', 'local_examheartbeat', format_string($cm->name));
-                $message->fullmessage = get_string(
-                    'ended_body',
-                    'local_examheartbeat',
-                    format_string($cm->name)
-                ) . "\n" . $url->out(false);
+                $message->subject = get_string('ended_subject', 'local_examheartbeat', $name);
+                $message->fullmessage = get_string('ended_body', 'local_examheartbeat', $name) . "\n" . $url->out(false);
                 $message->fullmessageformat = FORMAT_PLAIN;
                 $message->fullmessagehtml = '';
-                $message->smallmessage = get_string('ended_small', 'local_examheartbeat', format_string($cm->name));
+                $message->smallmessage = get_string('ended_small', 'local_examheartbeat', $name);
                 $message->notification = 1;
                 $message->contexturl = $url->out(false);
                 $message->contexturlname = get_string('openreport', 'local_examheartbeat');
@@ -482,6 +502,7 @@ class rules {
         $names = access::names(array_column($alerts, 'userid'));
         $url = new \moodle_url('/local/examheartbeat/monitor.php', ['cmid' => $cm->id]);
         $recipients = get_users_by_capability($context, 'local/examheartbeat:view', 'u.*', '', 0, 20);
+        $name = format_string($cm->name, true, ['escape' => false]);
         foreach ($recipients as $user) {
             $allowed = access::allowed_userids($cm, $context, (int) $user->id);
             $lines = [];
@@ -499,7 +520,7 @@ class rules {
             $message->name = 'criticalalert';
             $message->userfrom = \core_user::get_noreply_user();
             $message->userto = $user;
-            $message->subject = get_string('notify_subject', 'local_examheartbeat', format_string($cm->name));
+            $message->subject = get_string('notify_subject', 'local_examheartbeat', $name);
             $message->fullmessage = implode("\n", $lines);
             $message->fullmessageformat = FORMAT_PLAIN;
             $message->fullmessagehtml = '';

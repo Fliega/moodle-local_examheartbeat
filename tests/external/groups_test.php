@@ -16,10 +16,14 @@
 
 namespace local_examheartbeat\external;
 
+use local_examheartbeat\local\access;
 use local_examheartbeat\local\alerts;
 use local_examheartbeat\local\commands;
 use local_examheartbeat\local\logic;
 use local_examheartbeat\local\notes;
+use local_examheartbeat\local\ops_center;
+use local_examheartbeat\local\report;
+use local_examheartbeat\local\stats;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -37,7 +41,11 @@ require_once($CFG->dirroot . '/local/examheartbeat/lib.php');
  * @covers \local_examheartbeat\external\execute_action
  * @covers \local_examheartbeat\external\list_messages
  * @covers \local_examheartbeat\external\list_notes
+ * @covers \local_examheartbeat\external\poll
  * @covers \local_examheartbeat\external\save_note
+ * @covers \local_examheartbeat\local\monitor_data
+ * @covers \local_examheartbeat\local\ops_center
+ * @covers \local_examheartbeat\local\report
  * @covers ::local_examheartbeat_pluginfile
  */
 final class groups_test extends \advanced_testcase {
@@ -130,6 +138,43 @@ final class groups_test extends \advanced_testcase {
 
         execute_action::execute($cmid, 'resolve_alert', [], json_encode(['alertid' => $mine]));
         $this->assertEquals(alerts::RESOLVED, $DB->get_field('local_examheartbeat_alert', 'status', ['id' => $mine]));
+    }
+
+    /**
+     * Numbers and the pulse cover only the learners somebody may see, not the whole quiz.
+     */
+    public function test_counts(): void {
+        $quizid = (int) $this->exam->quiz->id;
+        $this->create_alert($this->exam->mine);
+        $this->create_alert($this->exam->other);
+        $now = time();
+        foreach ([1, 2, 3] as $beat) {
+            stats::beat($quizid, $now);
+        }
+        commands::send_message($quizid, [], ['subject' => 'Everyone', 'body' => 'All'], 2);
+        $quiz = $this->exam->quiz;
+        $userid = (int) $this->exam->teacher->id;
+        $allowed = access::allowed_userids($this->exam->cm, $this->exam->context);
+
+        $live = ops_center::build($userid, $now)['live'];
+        $this->assertCount(1, $live);
+        $this->assertSame([1, 1], [$live[0]['live'], $live[0]['warning']]);
+        $data = json_decode(poll::execute((int) $this->exam->cm->id, 0)['data'], true);
+        $this->assertCount(1, $data['series']);
+        $this->assertSame(1, $data['series'][0]['active']);
+        $this->assertSame(1, commands::list_messages($quizid, $allowed)[0]['expected']);
+        $availability = report::build($quiz, $this->exam->cm, $allowed, $now)['availability'];
+        $this->assertSame([1, 0], [$availability['peaklive'], $availability['beats']]);
+
+        // Somebody without a group sees nobody.
+        $nogroup = $this->getDataGenerator()->create_and_enrol($this->exam->course, 'teacher');
+        $this->assertSame([], ops_center::build((int) $nogroup->id, $now)['live']);
+
+        // Whoever may access all groups sees the whole quiz.
+        $editor = $this->getDataGenerator()->create_and_enrol($this->exam->course, 'editingteacher');
+        $this->assertSame(2, ops_center::build((int) $editor->id, $now)['live'][0]['live']);
+        $this->assertSame(2, commands::list_messages($quizid)[0]['expected']);
+        $this->assertSame(3, report::build($quiz, $this->exam->cm, null, $now)['availability']['beats']);
     }
 
     /**

@@ -67,12 +67,7 @@ class monitor_data {
             }
         }
         $rows = $latest;
-        $overrides = [];
-        foreach ($DB->get_records('quiz_overrides', ['quiz' => $quizid]) as $o) {
-            if ($o->userid) {
-                $overrides[(int) $o->userid] = $o;
-            }
-        }
+        $limits = overrides::limits($quiz);
         $names = access::names(array_column($rows, 'userid'));
         $alertrows = self::alert_rows($quizid, $allowed);
         // Alerts count for the learner, whichever of their attempts raised them.
@@ -87,14 +82,12 @@ class monitor_data {
             'answered' => 0, 'questions' => 0,
         ];
         foreach ($rows as $row) {
-            $override = $overrides[(int) $row->userid] ?? null;
-            $limit = $override && $override->timelimit !== null ? (int) $override->timelimit : (int) $quiz->timelimit;
-            $close = $override && $override->timeclose !== null ? (int) $override->timeclose : (int) $quiz->timeclose;
+            $override = $limits[(int) $row->userid] ?? null;
             $deadline = $row->status === logic::STATUS_FINISHED ? null : logic::deadline(
                 $row->acheck !== null ? (int) $row->acheck : null,
                 (int) $row->timestart,
-                $limit,
-                $close
+                $override['timelimit'] ?? (int) $quiz->timelimit,
+                $override['timeclose'] ?? (int) $quiz->timeclose
             );
             $mine = $byuser[(int) $row->userid] ?? [];
             $maxsev = $mine ? max(array_column($mine, 'severity')) : 0;
@@ -166,7 +159,7 @@ class monitor_data {
             'quiz' => [
                 'id' => $quizid,
                 'cmid' => (int) $cm->id,
-                'name' => format_string($quiz->name),
+                'name' => format_string($quiz->name, true, ['escape' => false]),
                 'timelimit' => (int) $quiz->timelimit,
                 'timeopen' => (int) $quiz->timeopen,
                 'timeclose' => (int) $quiz->timeclose,
@@ -181,9 +174,31 @@ class monitor_data {
                 'avgprogress' => logic::progress_percent($kpi['answered'], $kpi['questions']),
                 'alertcounts' => alerts::open_counts($quizid, $allowed),
             ],
-            'series' => stats::series($quizid, $now, 30),
+            // The counts per minute cover the whole quiz, so whoever sees only their groups gets the pulse of those.
+            'series' => $allowed === null ? stats::series($quizid, $now, 30) : [self::pulse($rows, $cfg, $now)],
             'lastevent' => $lastevent,
         ];
+    }
+
+    /**
+     * The pulse of the last minute, worked out from the sessions somebody may see.
+     *
+     * @param \stdClass[] $rows Newest session per learner.
+     * @param array $cfg Settings of the quiz.
+     * @param int $now Current time.
+     * @return array t, beats and active, as in stats::series().
+     */
+    private static function pulse(array $rows, array $cfg, int $now): array {
+        $heard = 0;
+        $active = 0;
+        foreach ($rows as $row) {
+            if ($row->status === logic::STATUS_FINISHED) {
+                continue;
+            }
+            $heard += (int) $row->lastbeat > $now - MINSECS ? 1 : 0;
+            $active += in_array($row->status, [logic::STATUS_ACTIVE, logic::STATUS_AWAY], true) ? 1 : 0;
+        }
+        return ['t' => logic::minute($now), 'beats' => (int) round($heard * MINSECS / $cfg['interval']), 'active' => $active];
     }
 
     /**

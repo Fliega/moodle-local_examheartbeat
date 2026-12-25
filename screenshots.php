@@ -76,7 +76,7 @@ if ($zip) {
         );
     }
     $label = $sessionid ? ($names[(int) reset($sessions)->userid] ?? 'learner') : get_string('sg_all', 'local_examheartbeat');
-    $filename = clean_filename(format_string($quiz->name) . ' - ' . $label . ' - screenshots') . '.zip';
+    $filename = clean_filename(format_string($quiz->name, true, ['escape' => false]) . ' - ' . $label . ' - screenshots') . '.zip';
     if (!$count) {
         redirect(
             new moodle_url('/local/examheartbeat/learners.php', ['cmid' => $cm->id]),
@@ -163,6 +163,6 @@ foreach ($shots as $shot) {
         ['class' => 'col-12 col-sm-6 col-lg-4 col-xl-3 mb-3']
     );
 }
-echo html_writer::div($cards, 'row ehb-gallery');
+echo html_writer::div($cards, 'row gx-3 ehb-gallery');
 echo $OUTPUT->paging_bar($total, $page, $perpage, $url);
 echo $OUTPUT->footer();

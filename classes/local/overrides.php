@@ -41,6 +41,49 @@ class overrides {
     }
 
     /**
+     * The limits of every learner who has an override of their own or through a group, as the quiz applies them.
+     *
+     * @param \stdClass $quiz Quiz record.
+     * @return int[][] timelimit and timeclose, keyed by user id. Learners without an override are left out.
+     */
+    public static function limits(\stdClass $quiz): array {
+        global $DB;
+        $own = [];
+        $groups = [];
+        foreach ($DB->get_records('quiz_overrides', ['quiz' => $quiz->id]) as $override) {
+            if ($override->userid) {
+                $own[(int) $override->userid] = $override;
+            } else if ($override->groupid) {
+                $groups[(int) $override->groupid] = $override;
+            }
+        }
+        $values = [];
+        if ($groups) {
+            $members = $DB->get_records_list('groups_members', 'groupid', array_keys($groups), '', 'id, groupid, userid');
+            foreach ($members as $member) {
+                foreach (['timelimit', 'timeclose'] as $field) {
+                    $values[(int) $member->userid][$field][] = $groups[(int) $member->groupid]->$field;
+                }
+            }
+        }
+        $limits = [];
+        foreach (array_unique(array_merge(array_keys($own), array_keys($values))) as $userid) {
+            foreach (['timelimit', 'timeclose'] as $field) {
+                $value = $own[$userid]->$field ?? null;
+                if ($value === null) {
+                    // Of several groups the most generous value counts, and 0 means no limit.
+                    $candidates = array_filter($values[$userid][$field] ?? [], static fn($v) => $v !== null);
+                    if ($candidates) {
+                        $value = in_array(0, array_map('intval', $candidates), true) ? 0 : max($candidates);
+                    }
+                }
+                $limits[$userid][$field] = (int) ($value ?? $quiz->$field);
+            }
+        }
+        return $limits;
+    }
+
+    /**
      * Gives a learner more time by overriding the quiz limits for them.
      *
      * @param \stdClass $quiz Quiz record.
@@ -63,8 +106,10 @@ class overrides {
         $seconds = logic::clamp($seconds, 60, 86400);
         self::open_attempt($session);
         $existing = $DB->get_record('quiz_overrides', ['quiz' => $quiz->id, 'userid' => $session->userid]);
-        $timelimit = $existing && $existing->timelimit !== null ? (int) $existing->timelimit : (int) $quiz->timelimit;
-        $timeclose = $existing && $existing->timeclose !== null ? (int) $existing->timeclose : (int) $quiz->timeclose;
+        // The override of the learner replaces those of their groups, so the extra time counts from what they have now.
+        $limits = self::limits($quiz)[(int) $session->userid] ?? null;
+        $timelimit = $limits['timelimit'] ?? (int) $quiz->timelimit;
+        $timeclose = $limits['timeclose'] ?? (int) $quiz->timeclose;
         $data = ['userid' => (int) $session->userid];
         if ($timelimit > 0) {
             $data['timelimit'] = $timelimit + $seconds;
@@ -137,7 +182,13 @@ class overrides {
         $now = $now ?? time();
         self::open_attempt($session);
         $attemptobj = \mod_quiz\quiz_attempt::create((int) $session->attemptid);
-        $attemptobj->process_finish($now, false);
+        if (method_exists($attemptobj, 'process_submit')) {
+            $attemptobj->process_submit($now, false);
+            $attemptobj->process_grade_submission($now);
+        } else {
+            // Moodle 4.5 submits and grades in one step.
+            $attemptobj->process_finish($now, false);
+        }
         events::log(
             (int) $session->quizid,
             (int) $session->id,

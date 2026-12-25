@@ -91,10 +91,11 @@ class hook_callbacks {
             return;
         }
         $now = time();
+        [$restrict, $params] = access::restrict_sql(access::allowed_userids($PAGE->cm, $PAGE->context), 'userid');
         $live = $DB->count_records_select(
             'local_examheartbeat_session',
-            'quizid = :quizid AND status <> :finished AND lastbeat > :recent',
-            ['quizid' => $PAGE->cm->instance, 'finished' => logic::STATUS_FINISHED, 'recent' => $now - 300]
+            'quizid = :quizid AND status <> :finished AND lastbeat > :recent' . $restrict,
+            ['quizid' => $PAGE->cm->instance, 'finished' => logic::STATUS_FINISHED, 'recent' => $now - 300] + $params
         );
         $any = $live || $DB->record_exists('local_examheartbeat_session', ['quizid' => $PAGE->cm->instance]);
         $monitor = new \moodle_url('/local/examheartbeat/monitor.php', ['cmid' => $PAGE->cm->id]);

@@ -65,20 +65,29 @@ class ops_center {
             if (!$context || !has_capability('local/examheartbeat:view', $context, $userid)) {
                 continue;
             }
-            $counts = $live[(int) $quiz->id] ?? [];
+            $quizid = (int) $quiz->id;
+            if (isset($live[$quizid]) || isset($alerts[$quizid])) {
+                $cm = get_fast_modinfo((int) $quiz->courseid, $userid)->get_cm((int) $quiz->cmid);
+                $allowed = access::allowed_userids($cm, $context, $userid);
+                if ($allowed !== null) {
+                    $live[$quizid] = self::live_counts([$quizid], $allowed)[$quizid] ?? [];
+                    $alerts[$quizid] = self::alert_counts([$quizid], $allowed)[$quizid] ?? [];
+                }
+            }
+            $counts = $live[$quizid] ?? [];
             $liveusers = array_sum($counts);
             $item = [
                 'cmid' => (int) $quiz->cmid,
-                'name' => format_string($quiz->name),
-                'course' => format_string($quiz->shortname),
+                'name' => format_string($quiz->name, true, ['escape' => false]),
+                'course' => format_string($quiz->shortname, true, ['escape' => false]),
                 'timeopen' => (int) $quiz->timeopen,
                 'timeclose' => (int) $quiz->timeclose,
                 'live' => $liveusers,
                 'lost' => (int) ($counts[logic::STATUS_LOST] ?? 0),
                 'idle' => (int) ($counts[logic::STATUS_IDLE] ?? 0),
-                'critical' => (int) ($alerts[(int) $quiz->id][logic::SEV_CRITICAL] ?? 0),
-                'warning' => (int) ($alerts[(int) $quiz->id][logic::SEV_WARNING] ?? 0),
-                'lastactive' => (int) ($finished[(int) $quiz->id] ?? 0),
+                'critical' => (int) ($alerts[$quizid][logic::SEV_CRITICAL] ?? 0),
+                'warning' => (int) ($alerts[$quizid][logic::SEV_WARNING] ?? 0),
+                'lastactive' => (int) ($finished[$quizid] ?? 0),
                 'canreport' => has_capability('local/examheartbeat:report', $context, $userid),
             ];
             $out['total']++;
@@ -86,7 +95,7 @@ class ops_center {
                 $out['live'][] = $item;
             } else if ($quiz->timeopen > 0 && $quiz->timeopen > $now && $quiz->timeopen < $now + DAYSECS) {
                 $out['upcoming'][] = $item;
-            } else if (!empty($finished[(int) $quiz->id])) {
+            } else if (!empty($finished[$quizid])) {
                 $out['recent'][] = $item;
             }
         }
@@ -99,20 +108,22 @@ class ops_center {
      * Learners still taking each quiz, per status.
      *
      * @param int[] $quizids Quiz ids.
+     * @param int[]|null $allowed Visible learners, null for all.
      * @return array[] Counts keyed by quiz id then status.
      */
-    private static function live_counts(array $quizids): array {
+    private static function live_counts(array $quizids, ?array $allowed = null): array {
         global $DB;
         if (!$quizids) {
             return [];
         }
         [$insql, $params] = $DB->get_in_or_equal($quizids, SQL_PARAMS_NAMED);
+        [$restrict, $rparams] = access::restrict_sql($allowed, 'userid');
         $rows = $DB->get_records_sql(
             "SELECT CONCAT(quizid, '-', status) AS k, quizid, status, COUNT(1) AS total
                FROM {local_examheartbeat_session}
-              WHERE quizid $insql AND status <> :finished
+              WHERE quizid $insql AND status <> :finished $restrict
            GROUP BY quizid, status",
-            $params + ['finished' => logic::STATUS_FINISHED]
+            $params + $rparams + ['finished' => logic::STATUS_FINISHED]
         );
         $out = [];
         foreach ($rows as $row) {
@@ -125,20 +136,22 @@ class ops_center {
      * Open alerts per quiz and severity.
      *
      * @param int[] $quizids Quiz ids.
+     * @param int[]|null $allowed Visible learners, null for all.
      * @return array[]
      */
-    private static function alert_counts(array $quizids): array {
+    private static function alert_counts(array $quizids, ?array $allowed = null): array {
         global $DB;
         if (!$quizids) {
             return [];
         }
         [$insql, $params] = $DB->get_in_or_equal($quizids, SQL_PARAMS_NAMED);
+        [$restrict, $rparams] = access::restrict_sql($allowed, 'userid');
         $rows = $DB->get_records_sql(
             "SELECT CONCAT(quizid, '-', severity) AS k, quizid, severity, COUNT(1) AS total
                FROM {local_examheartbeat_alert}
-              WHERE quizid $insql AND status = :open
+              WHERE quizid $insql AND status = :open $restrict
            GROUP BY quizid, severity",
-            $params + ['open' => alerts::OPEN]
+            $params + $rparams + ['open' => alerts::OPEN]
         );
         $out = [];
         foreach ($rows as $row) {

@@ -19,6 +19,7 @@ namespace local_examheartbeat;
 use local_examheartbeat\local\config_manager;
 use local_examheartbeat\local\events;
 use local_examheartbeat\local\logic;
+use local_examheartbeat\local\overrides;
 use local_examheartbeat\local\quiz_data;
 use local_examheartbeat\local\rules;
 use local_examheartbeat\local\sessions;
@@ -76,7 +77,8 @@ class observer {
             $attempt = $DB->get_record('quiz_attempts', ['id' => $event->objectid]);
             $quiz = $DB->get_record('quiz', ['id' => $session->quizid]);
             if ($attempt && $quiz) {
-                rules::on_finished($session, $attempt, (int) $quiz->timelimit, $now);
+                $limit = overrides::limits($quiz)[(int) $session->userid]['timelimit'] ?? (int) $quiz->timelimit;
+                rules::on_finished($session, $attempt, $limit, $now);
             }
         }
     }

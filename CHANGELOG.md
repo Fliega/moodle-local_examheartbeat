@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.4
+
+- **Separate groups**: the live counts, alerts, message receipts, the pulse of the exam and the figures of the report cover only the learners a person may see. Some of them covered the whole quiz before.
+- **Shared reports** open again. The page ended with an error for every link.
+- **Extra time**: the time left takes group overrides into account, in the monitor, in the report and when more time is given to a learner.
+- **Alerts** are no longer raised twice when several dashboards are open.
+- **Report**: the pass rate uses the grade to pass from the gradebook, and learners with several alerts of one type are counted once.
+- **Layout**: the course navigation of Moodle 5.3 no longer covers the monitor, open alerts keep their space beside the event feed, and the action bar, the screenshots, the timeline and the tables of the report fit small screens.
+- Names with characters such as `&` are shown correctly.
+
 ## 1.4.3
 
 Privacy release.

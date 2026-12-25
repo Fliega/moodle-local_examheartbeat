@@ -28,7 +28,7 @@ define('NO_DEBUG_DISPLAY', true);
 
 require_once(__DIR__ . '/../../config.php');
 
-$token = optional_param('t', '', PARAM_ALNUM);
+$token = optional_param('t', '', PARAM_ALPHANUM);
 $now = time();
 
 header('Referrer-Policy: no-referrer');
@@ -57,7 +57,7 @@ echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta ' .
     '<meta name="robots" content="noindex,nofollow"><title>' . s(get_string(
         'rep_title',
         'local_examheartbeat',
-        format_string($quiz->name)
+        format_string($quiz->name, true, ['escape' => false])
     )) .
     '</title></head><body style="margin:0;padding:24px;background:#f7f9fb">' .
     \local_examheartbeat\local\report_format::html($blocks, true) .
