@@ -114,6 +114,95 @@ final class quiz_data_test extends \advanced_testcase {
     }
 
     /**
+     * Makes everything recorded about an exam look older.
+     *
+     * @param \stdClass $exam The exam.
+     * @param int $days Age in days.
+     */
+    private function age(\stdClass $exam, int $days): void {
+        global $DB;
+        $time = time() - $days * DAYSECS;
+        $columns = [
+            'session' => ['timemodified'], 'event' => ['timecreated'], 'alert' => ['timecreated', 'timemodified'],
+            'command' => ['timecreated'], 'shot' => ['timecreated'], 'note' => ['timecreated', 'timemodified'],
+            'share' => ['expires'],
+        ];
+        foreach ($columns as $table => $fields) {
+            foreach ($fields as $field) {
+                $DB->set_field('local_examheartbeat_' . $table, $field, $time, ['quizid' => $exam->quiz->id]);
+            }
+        }
+    }
+
+    /**
+     * After the retention period nothing personal is left, also of an attempt that was never submitted and of an open incident.
+     */
+    public function test_retention(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $old = $this->create_full_exam();
+        $recent = $this->create_full_exam();
+        $this->age($old, 366);
+        $this->age($recent, 364);
+        set_config('shotretention', 365, 'local_examheartbeat');
+        $this->assertTrue($DB->record_exists('local_examheartbeat_session', ['quizid' => $old->quiz->id, 'status' => 'active']));
+
+        (new \local_examheartbeat\task\cleanup_task())->execute();
+        foreach (['session', 'event', 'alert', 'command', 'shot', 'note', 'share'] as $table) {
+            $table = 'local_examheartbeat_' . $table;
+            $this->assertSame(0, $DB->count_records($table, ['quizid' => $old->quiz->id]), $table);
+            $this->assertGreaterThan(0, $DB->count_records($table, ['quizid' => $recent->quiz->id]), $table);
+        }
+        // Details of deleted rows are gone as well.
+        $this->assertSame(1, $DB->count_records('local_examheartbeat_receipt'));
+        $this->assertSame(1, $DB->count_records('local_examheartbeat_notelog'));
+    }
+
+    /**
+     * The incident log has its own period, and zero keeps the data.
+     */
+    public function test_retention_settings(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->age($this->create_full_exam(), 1000);
+        $task = new \local_examheartbeat\task\cleanup_task();
+        set_config('dataretention', 0, 'local_examheartbeat');
+        set_config('noteretention', 0, 'local_examheartbeat');
+        $task->execute();
+        $this->assertSame(1, $DB->count_records('local_examheartbeat_session'));
+        $this->assertSame(1, $DB->count_records('local_examheartbeat_note'));
+
+        set_config('dataretention', 365, 'local_examheartbeat');
+        $task->execute();
+        $this->assertSame(0, $DB->count_records('local_examheartbeat_session'));
+        $this->assertSame(1, $DB->count_records('local_examheartbeat_note'));
+
+        set_config('noteretention', 1001, 'local_examheartbeat');
+        $task->execute();
+        $this->assertSame(1, $DB->count_records('local_examheartbeat_note'));
+        set_config('noteretention', 999, 'local_examheartbeat');
+        $task->execute();
+        $this->assertSame(0, $DB->count_records('local_examheartbeat_note'));
+    }
+
+    /**
+     * The upgrade takes over a changed period for the incident log and leaves the default to Moodle.
+     */
+    public function test_upgrade_retention(): void {
+        global $CFG;
+        require_once($CFG->libdir . '/upgradelib.php');
+        require_once($CFG->dirroot . '/local/examheartbeat/db/upgrade.php');
+        $this->resetAfterTest();
+        foreach ([[365, false], [0, '0'], [730, '730']] as [$days, $expected]) {
+            set_config('dataretention', $days, 'local_examheartbeat');
+            unset_config('noteretention', 'local_examheartbeat');
+            set_config('version', 2026122301, 'local_examheartbeat');
+            $this->assertTrue(xmldb_local_examheartbeat_upgrade(2026122301));
+            $this->assertSame($expected, get_config('local_examheartbeat', 'noteretention'));
+        }
+    }
+
+    /**
      * Existing links keep working but are stored as a hash and get an end, and released blocks stay released.
      */
     public function test_upgrade(): void {

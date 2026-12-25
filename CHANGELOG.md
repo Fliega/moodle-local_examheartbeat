@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.3
+
+Privacy release.
+
+- **Retention**: the record of an attempt, with network address and device details, is deleted after the retention period also when the attempt was never submitted. Until now, such records and alerts nobody had closed stayed until the quiz was deleted.
+- **Incident log**: incidents and their history now have a retention period too, *Keep the incident log for (days)*, 365 days after their last change by default. Sites that had changed the period for monitoring data start with the same number for the incident log. Check the setting after the upgrade if you keep incidents longer; 0 keeps them until the quiz is deleted.
+- **Privacy API**: the servers used to connect live video, by default a public STUN server of Google, are declared as an external location.
+
 ## 1.4.2
 
 - **Accessibility**: the help button of learners, the active tab and the exam button have enough contrast, in every accent colour.

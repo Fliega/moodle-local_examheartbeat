@@ -195,5 +195,14 @@ function xmldb_local_examheartbeat_upgrade(int $oldversion): bool {
         upgrade_plugin_savepoint(true, 2026122300, 'local', 'examheartbeat');
     }
 
+    if ($oldversion < 2026122500) {
+        // The incident log gets a period of its own. A site that chose another period than the default keeps its choice.
+        $days = get_config('local_examheartbeat', 'dataretention');
+        if ($days !== false && (int) $days !== 365 && get_config('local_examheartbeat', 'noteretention') === false) {
+            set_config('noteretention', (int) $days, 'local_examheartbeat');
+        }
+        upgrade_plugin_savepoint(true, 2026122500, 'local', 'examheartbeat');
+    }
+
     return true;
 }
