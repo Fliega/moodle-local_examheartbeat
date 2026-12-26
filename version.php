@@ -26,8 +26,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_examheartbeat';
-$plugin->version = 2026122501;
+$plugin->version = 2026122600;
 $plugin->requires = 2025041400;
 $plugin->supported = [500, 503];
 $plugin->maturity = MATURITY_BETA;
-$plugin->release = '1.4.4';
+$plugin->release = '1.4.5';

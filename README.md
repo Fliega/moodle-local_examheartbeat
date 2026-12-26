@@ -180,7 +180,7 @@ groups. The plugin defines 17 web service functions for its own pages; they are 
 - The dashboard shows up to 500 monitored attempts per quiz, and the operations center covers up to 300 quizzes.
 - Item analysis reads the last step of every question attempt. Check its figures against the quiz statistics of the
   Moodle version in use.
-- Monitoring data and the settings per quiz are not part of course backups.
+- Course backups contain the settings of a quiz, but not the monitoring data.
 
 ## Support and contributing
 

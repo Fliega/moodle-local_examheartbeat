@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.5
+
+- **Backup**: the settings of a quiz are part of course backups, and copies of a quiz keep them. Before, a restored or duplicated quiz fell back to the defaults of the site. They are taken over when the person who restores may change them; settings for administrators need an administrator. What was recorded in attempts is still not part of backups.
+
 ## 1.4.4
 
 - **Separate groups**: the live counts, alerts, message receipts, the pulse of the exam and the figures of the report cover only the learners a person may see. Some of them covered the whole quiz before.
